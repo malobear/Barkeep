@@ -58,3 +58,15 @@
     the same JSON zipped, starting `BARKEEP1:`. It has size limits so a bad code can't blow up.
 - `Barkeep.Tests`: 48 tests, all passing, including the real Black Mage layout from
   `xivbars-format.md` decoded slot by slot and exported back.
+
+## 2026-12-12: Reading your bars (build step 3)
+
+- `Game/HotbarReader.cs` reads the bars you can see right now, for normal or cross hotbars.
+  Read-only, nothing gets changed. It refuses while PvP hotbars are showing.
+- `Game/GameData.cs`: slot names from the game's sheets in your game language; job
+  abbreviations always in English so they match xivbars.
+- Main window: per bar kind, **Show**, **Copy share code** and **Open in xivbars**
+  (pulled forward from step 7, because seeing your own bars on xivbars is an easy check that
+  the reader works). Plus a paste box that reads a share code or a xivbars `/new` link
+  and shows what's in it. Nothing applies to your bars yet.
+- Builds clean; the 48 tests still pass. **Not tried in game yet.**
