@@ -5,7 +5,7 @@
     <Author>Malobear</Author>
     <Name>Barkeep</Name>
     <Punchline>Save, load and share hotbar layouts, including ones from xivbars.</Punchline>
-    <Description>Keep a library of named hotbar layouts as files in a folder you choose. Load layouts from xivbars links or share codes, preview them, and apply them to your current job with a backup taken first. Export your bars to xivbars, a share code, or macro text.</Description>
+    <Description>Keep a library of named hotbar and cross hotbar layouts as files in a folder you choose. Load layouts from xivbars links or share codes, see them drawn with game icons and every change marked, then apply them to your current job with a backup taken first and one-click undo. Share your bars as a code, a xivbars link, or /hotbar macro text for friends without plugins. Barkeep never switches your job, runs macros or touches PvP bars.</Description>
     <RepoUrl>https://github.com/malobear/Barkeep</RepoUrl>
     <Tags>hotbar;crosshotbar;layout;xivbars;import;export</Tags>
   </PropertyGroup>

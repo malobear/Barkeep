@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Barkeep.Layouts;
 using Barkeep.Library;
+using Dalamud.Game.ClientState.Conditions;
 using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 
 namespace Barkeep.Game;
@@ -25,6 +26,11 @@ public static unsafe class HotbarWriter
             return "Log in to a character first.";
         if (!string.Equals(layout.Job, job, StringComparison.OrdinalIgnoreCase))
             return $"This layout is for {layout.Job}. Switch to {layout.Job} to apply it.";
+
+        if (Plugin.ClientState.IsPvP)
+            return "You're in a PvP area. Barkeep leaves your bars alone in PvP.";
+        if (Plugin.Condition[ConditionFlag.InCombat])
+            return "You're in combat. Bars can be changed once the fight is over.";
 
         var module = RaptureHotbarModule.Instance();
         if (module == null || !module->ModuleReady)
@@ -94,7 +100,7 @@ public static unsafe class HotbarWriter
                 if (leaveAlone != null && leaveAlone.Any(x => x.Bar == bar.Number && x.Slot == s + 1))
                     continue;
 
-                var why = readFromGame ? null : GameData.WhyNotPlaceable(slot);
+                var why = readFromGame ? null : GameData.WhyCantPlace(slot);
                 if (why != null)
                 {
                     skipped.Add(new SkippedSlot(bar.Number, s + 1, GameData.SlotName(slot), why));

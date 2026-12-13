@@ -1,0 +1,21 @@
+# Draft of the manifest for goatcorp/DalamudPluginsD17.
+# It goes in that repo (in your fork) at: testing/live/Barkeep/manifest.toml
+# Next to it: testing/live/Barkeep/images/icon.png (and optional image1.png to image5.png).
+# See docs/submission.md for the full checklist.
+
+[plugin]
+repository = "https://github.com/malobear/Barkeep.git"
+# The exact commit to build. Fill in once you've tested that commit in game.
+commit = "FILL IN"
+owners = ["malobear"]
+project_path = "Barkeep"
+changelog = "First testing release."
+
+# Write this block yourself. D17's AI policy says disclosures must be written by a person,
+# and the reviewers may ask you about it. Levels: "assist", "pair", "copilot" or "auto"
+# (explained in docs/submission.md).
+[plugin.ai_disclosure]
+# true if the icon or any images were made with generative AI.
+assets = false
+code = "FILL IN"
+context = "FILL IN"

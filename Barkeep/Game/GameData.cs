@@ -59,6 +59,13 @@ public static class GameData
         _ => $"Barkeep doesn't place {slot.Type} slots yet.",
     };
 
+    /// <summary>
+    /// Everything Barkeep checks before writing a slot from a code, link or file: that it's a real
+    /// thing (<see cref="WhyNotPlaceable"/>) and that you have it (<see cref="Ownership"/>).
+    /// </summary>
+    public static string? WhyCantPlace(Slot slot) =>
+        slot.IsEmpty ? null : WhyNotPlaceable(slot) ?? Ownership.WhyYouDontHave(slot);
+
     private static string? Exists<T>(uint id) where T : struct, IExcelRow<T> =>
         Plugin.DataManager.GetExcelSheet<T>().HasRow(id) ? null : $"The game has no {typeof(T).Name} with ID {id}.";
 

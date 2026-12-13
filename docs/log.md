@@ -134,3 +134,36 @@
   Down, Left, Up, Right. Added `Layouts/CrossSlots.cs` as the one table for this. It's used
   by xivbars import and export, the preview diamonds, and macro slot names. Still to confirm in game.
 - Builds clean; 74 tests pass (macros and slot order added). **Not tried in game yet.**
+
+## 2026-12-12: Submission prep (build step 8, part 1)
+
+- Checked against Dalamud's published criteria. The generated plugin JSON is valid, the version
+  is fixed, all windows use the Windowing API, and the main and settings buttons work. No automation,
+  no PvP, and the only network call is to xivbars when you ask.
+- Everything a reviewer looks at closely is in one obvious place: one game write
+  (`SetAndSaveSlot` in `HotbarWriter`), one network class (`XivBarsClient`), and file deletes
+  only for old backups, renames, and the Recycle Bin.
+- Refreshed the plugin description to mention the preview, undo and macros.
+- `docs/submission.md`: what's done, what's left (in-game test, hand-made icon,
+  screenshots, AI disclosure in your own words, version bump, making the repo public),
+  the in-game test list, and how the D17 pull request works.
+- `docs/submission/manifest.toml`: draft D17 manifest. The commit and the AI disclosure are
+  left as FILL IN on purpose.
+
+## 2026-12-12: Guidelines review and fixes
+
+- Went through Dalamud's rules looking for anything that could get Barkeep rejected.
+  Write-up in `docs/guidelines-review.md`. Short version: the idea is fine (Bartender, Better
+  in Blue and Hotbar Backup already write hotbars on the main repo). It found 8 code risks
+  and 5 submission issues.
+- Fixed the four that mattered most:
+  - **R1, it could place things you don't have.** New `Game/Ownership.cs` checks your job,
+    level and unlocks for actions, unlocks for mounts, minions, emotes, general and chocobo
+    actions, and your inventory and armoury for items. Anything you don't have is skipped and shows
+    yellow, and hovering it says what and why. This uses Dalamud's unlock checks, so
+    **still to confirm in game** that it never skips something you really have.
+  - **R2, Undo could hit the wrong character.** The undo now remembers whose bars it is
+    and goes away when you log out or switch character.
+  - **R3, applying in combat.** Apply and Undo now wait until the fight's over.
+  - **R4, PvP.** Also checks "am I in a PvP area", not just "are PvP bars showing".
+- Builds clean and the 74 tests still pass. Nothing tried in game yet.

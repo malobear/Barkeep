@@ -44,6 +44,7 @@ public partial class MainWindow : Window
     private Task<ApplyResult>? running;
     private bool runningIsUndo;
     private Layout? undoBackup;
+    private ulong undoCharacter; // whose bars the undo backup is, so it can't land on another character
     private List<SkippedSlot> lastSkipped = [];
 
     private string status = string.Empty;
@@ -67,6 +68,10 @@ public partial class MainWindow : Window
     {
         CheckRunning();
         CheckFetching();
+
+        // Logging out or switching character forgets the undo: it belongs to the bars it came from.
+        if (undoBackup != null && Plugin.PlayerState.ContentId != undoCharacter)
+            undoBackup = null;
 
         var job = GameData.CurrentJob();
         if (job.Length == 0)
@@ -170,7 +175,7 @@ public partial class MainWindow : Window
         DrawApplyControls(preview);
 
         var now = HotbarReader.ReadCurrent(preview.Kind, job, out _, Enumerable.Range(1, Layout.BarCount(preview.Kind)).ToList());
-        ImGui.TextDisabled("Green: will change.  Red: will be emptied.  Yellow: can't be placed, stays as it is.  Hover a slot for details.");
+        ImGui.TextDisabled("Green: will change.  Red: will be emptied.  Yellow: skipped (you don't have it, or it can't be placed), stays as it is.  Hover a slot for details.");
         BarView.DrawPreview(preview, now, applyBars, clearEmpty, previewSkipped, showNow);
     }
 
@@ -293,6 +298,7 @@ public partial class MainWindow : Window
         else
         {
             undoBackup = result.Backup;
+            undoCharacter = Plugin.PlayerState.ContentId;
             SetStatus($"Done: {result.Written} slot(s) set. Backup saved as {System.IO.Path.GetFileName(result.BackupPath)}.");
         }
         lastSkipped = result.Skipped;

@@ -52,7 +52,8 @@ public static class BarView
 
     /// <summary>Draws one bar. <paramref name="change"/> and <paramref name="before"/> are optional, for comparing.</summary>
     public static void DrawBar(string id, BarKind kind, Slot[] slots, float alpha = 1f,
-        System.Func<int, SlotChange>? change = null, System.Func<int, Slot?>? before = null)
+        System.Func<int, SlotChange>? change = null, System.Func<int, Slot?>? before = null,
+        System.Func<int, string?>? note = null)
     {
         var scale = ImGuiHelpers.GlobalScale;
         var size = IconSize * scale;
@@ -64,7 +65,7 @@ public static class BarView
         if (kind == BarKind.Hotbar)
         {
             for (var s = 0; s < slots.Length; s++)
-                DrawSlot(drawList, origin + new Vector2(s * (size + gap), 0), size, kind, slots[s], s, alpha, change, before);
+                DrawSlot(drawList, origin + new Vector2(s * (size + gap), 0), size, kind, slots[s], s, alpha, change, before, note);
             total = new Vector2(slots.Length * (size + gap), size);
         }
         else
@@ -78,7 +79,7 @@ public static class BarView
                 {
                     var s = group * 4 + i;
                     var spot = DiamondSpot(s) * size;
-                    DrawSlot(drawList, origin + new Vector2(x, 0) + spot, size, kind, slots[s], s, alpha, change, before);
+                    DrawSlot(drawList, origin + new Vector2(x, 0) + spot, size, kind, slots[s], s, alpha, change, before, note);
                 }
             }
             total = new Vector2(4 * (diamond + gap * 2) + gap * 6, diamond);
@@ -88,7 +89,7 @@ public static class BarView
     }
 
     private static void DrawSlot(ImDrawListPtr drawList, Vector2 min, float size, BarKind kind, Slot slot, int index, float alpha,
-        System.Func<int, SlotChange>? change, System.Func<int, Slot?>? before)
+        System.Func<int, SlotChange>? change, System.Func<int, Slot?>? before, System.Func<int, string?>? note)
     {
         var max = min + new Vector2(size, size);
         var rounding = 4f * ImGuiHelpers.GlobalScale;
@@ -140,9 +141,12 @@ public static class BarView
             {
                 SlotChange.Changes => "\nWill change.",
                 SlotChange.Cleared => "\nWill be emptied.",
-                SlotChange.Skipped => "\nBarkeep can't place what the layout has here, so this slot stays as it is.",
+                SlotChange.Skipped => "\nStays as it is.",
                 _ => "",
             };
+            var extra = note?.Invoke(index);
+            if (extra != null)
+                tip += "\n" + extra;
             ImGui.SetTooltip(tip);
         }
     }
@@ -202,13 +206,17 @@ public static class BarView
             // Work out exactly what the bar will hold afterwards, slot by slot.
             var after = new Slot[slotCount];
             var changes = new SlotChange[slotCount];
+            var notes = new string?[slotCount];
             for (var s = 0; s < slotCount; s++)
             {
                 var want = bar.Slots[s];
-                if (skippedHere.Contains(s) || (!want.IsEmpty && GameData.WhyNotPlaceable(want) != null))
+                var why = skippedHere.Contains(s) ? "The layout couldn't be read here."
+                    : want.IsEmpty ? null : GameData.WhyCantPlace(want);
+                if (why != null)
                 {
                     after[s] = current[s];
                     changes[s] = SlotChange.Skipped;
+                    notes[s] = want.IsEmpty ? why : $"The layout has {GameData.SlotName(want)} here, but: {why}";
                 }
                 else if (want.IsEmpty && !clearEmpty)
                 {
@@ -223,7 +231,7 @@ public static class BarView
                 }
             }
 
-            DrawBar($"after{bar.Number}", incoming.Kind, after, 1f, s => changes[s], s => current[s]);
+            DrawBar($"after{bar.Number}", incoming.Kind, after, 1f, s => changes[s], s => current[s], s => notes[s]);
         }
     }
 }
