@@ -42,10 +42,21 @@ match them in Character Configuration. PvP bars are left alone.
 
 ## Installing
 
-Barkeep isn't on the official plugin list yet. Once it is, it'll start on the **testing** track:
+Barkeep isn't on the official plugin list yet. Until it is, you can install it from this
+repository as a **custom plugin repository**:
 
-1. In game, type `/xlsettings`, go to **Experimental**, and turn on **Get plugin testing builds**.
-2. Type `/xlplugins`, search for **Barkeep**, and install it.
+1. In game, type `/xlsettings` and open the **Experimental** tab.
+2. Under **Custom Plugin Repositories**, paste this link into an empty row, press **+**, and
+   make sure its **Enabled** box is ticked:
+   ```
+   https://raw.githubusercontent.com/malobear/Barkeep/main/repo.json
+   ```
+3. Press **Save and Close**.
+4. Type `/xlplugins`, search for **Barkeep**, and install it. Updates come through the same way.
+
+Plugins from custom repositories aren't checked by the Dalamud team, so please report problems
+here on GitHub, not in the Dalamud Discord. Once Barkeep is on the official list, remove the
+custom repository and install it from there instead.
 
 ## Using it
 

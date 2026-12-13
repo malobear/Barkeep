@@ -254,3 +254,15 @@ the main set (`xhb`), the W cross hotbar set (`wxhb`) and the expanded hold set 
 - The raw grid is gone now that the values are understood.
 - Builds clean; 96 tests pass. Checked in game: the readings match the screens. Not yet
   re-checked after these fixes.
+
+## 2026-12-12: Installing from GitHub (custom plugin repository)
+
+- People can now install Barkeep before it's on the official list, by adding
+  `https://raw.githubusercontent.com/malobear/Barkeep/main/repo.json` under Experimental →
+  Custom Plugin Repositories. Steps are in the README.
+- New **Release** workflow: push a tag like `v0.1.0.0` and it builds Barkeep, checks the tag
+  matches the version, makes a GitHub release with the zip, and commits an updated `repo.json`
+  to main. `docs/releasing.md` has the steps.
+- `repo.json` is written by `.github/scripts/make_repo_json.py` from the plugin's own manifest.
+  Tested here: right tag, wrong tag (refused), short tag (v0.0.1 works).
+- Needs the repository to be public before anyone else can install it.
