@@ -58,8 +58,8 @@ New plugins go to the **testing** track first (`testing/live/`), then move to st
 4. Library: save, rename, copy, delete (check the Recycle Bin), and drop a file in by hand.
 5. Make macros, paste one into a game macro and run it (this checks `/crosshotbar set`).
 6. **Ownership checks:** apply a layout for your own job and check nothing you really have is
-   shown yellow (role actions, base class actions like THM ones on BLM, crafter actions, mounts,
-   items in the armoury). Then try a code with a mount or emote you don't have: it should be yellow.
+   shown yellow (role actions, base class actions like THM ones on BLM, crafter actions, mounts).
+   Items you have none of should go on at 0 with a hover note. Then try a code with a mount or emote you don't have: it should be yellow.
    Actions above your level or not learned yet should go on (green), with a hover note, and show
    greyed out in game. On Blue Mage, unlearned spells should do the same.
 7. Apply, log out, log in to another character on the same job: Undo should be gone.

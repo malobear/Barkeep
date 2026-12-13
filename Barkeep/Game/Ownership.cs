@@ -11,9 +11,9 @@ namespace Barkeep.Game;
 
 /// <summary>
 /// Checks that a slot is something you could have on your bars yourself: an action of your current
-/// job, a mount or minion you own, an emote you've unlocked, an item you're carrying.
+/// job, a mount or minion you own, an emote you've unlocked.
 /// Your own job's actions are allowed before you've learned them (the game keeps those on your
-/// bars too, greyed out, when you sync down), so a layout can be set up once and filled in as you level.
+/// bars too, greyed out, when you sync down), so a layout can be set up once and filled in as you level. Items you've run out of go on too, at 0, as in the game.
 /// </summary>
 public static class Ownership
 {
@@ -58,6 +58,9 @@ public static class Ownership
                 SlotType.Action => Plugin.DataManager.GetExcelSheet<Action>().TryGetRow(slot.Id, out var action)
                     ? CheckAction(action, player.ClassJob.Value) : ("Unknown action.", null),
                 SlotType.CraftAction => CheckCraftAction(slot.Id, player.ClassJob.Value),
+                // Items stay on your bars at 0 when you run out, so ones you don't have go on too
+                // (raid food and potions you'll buy later).
+                SlotType.Item => (null, HasItem(slot.Id) ? null : "You don't have any right now. It goes on and works once you do."),
                 _ => (Check(slot), null),
             };
             Cache[key] = answer;
@@ -90,9 +93,6 @@ public static class Ownership
             case SlotType.Companion:
                 return data.GetExcelSheet<Companion>().TryGetRow(slot.Id, out var minion) && unlocks.IsCompanionUnlocked(minion)
                     ? null : "You don't have this minion.";
-
-            case SlotType.Item:
-                return HasItem(slot.Id) ? null : "You don't have this item with you.";
 
             default:
                 // Menu commands are open to everyone. Pet actions only work with the pet out.

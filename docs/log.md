@@ -172,3 +172,6 @@
   towards. The game does the same thing itself when you sync down (they sit there greyed out).
   The preview still says "Needs level 90" or "not learned yet" on hover. Other jobs' actions,
   PvP actions, and mounts, minions and emotes you don't own are still skipped.
+- **Items too** (Malobear's call): items now go on even if you have none, so a raid layout can
+  hold the right food and potions before you've bought them. The game does this itself when
+  you run out (the slot stays, at 0). The hover note says you have none right now.

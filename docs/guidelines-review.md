@@ -55,8 +55,9 @@ Your own job's actions **are** allowed before you reach their level or learn the
 up the layout you're working towards. That's a normal game state: when you sync down, higher-level
 actions stay on your bars, greyed out, and pressing them does nothing until you can use them. The
 preview's hover note says "Needs level 90" or "You haven't learned this yet" for these. General actions,
-chocobo actions, emotes, mounts and minions must be unlocked. Items must be on you or in the
-armoury. Undo skips these checks, because it only puts back what was already on your bars.
+chocobo actions, emotes, mounts and minions must be unlocked. Items go on whether you have them
+or not (Malobear's call, for raid food and potions you'll buy later): the game itself leaves an
+item on your bar at 0 when you run out, so it's a normal state, and the hover note says you have none. Undo skips these checks, because it only puts back what was already on your bars.
 Hovering a yellow slot says what the layout had there and why it's skipped.
 
 ### R2. Undo can land on the wrong character (medium, a real bug) — **fixed**
