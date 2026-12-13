@@ -145,10 +145,12 @@ public static class XivBarsCodec
         for (var b = 0; b < barCount; b++)
         {
             var slots = new Slot[slotCount];
-            for (var s = 0; s < slotCount; s++)
+            for (var x = 0; x < slotCount; x++)
             {
-                var index = b * slotCount + s;
+                var index = b * slotCount + x;
                 var code = index < codes.Length ? codes[index].Trim() : "0";
+                // xivbars orders cross hotbar slots differently from the game; see CrossSlots.
+                var s = source.Kind == BarKind.Cross ? CrossSlots.FromXivBars(x) : x;
                 slots[s] = DecodeCode(code, out var reason);
                 if (reason != null)
                     skipped.Add(new SkippedSlot(b + 1, s + 1, code, reason));
@@ -223,8 +225,10 @@ public static class XivBarsCodec
         for (var b = 1; b <= barCount; b++)
         {
             var bar = layout.Bars.FirstOrDefault(x => x.Number == b);
-            for (var s = 0; s < slotCount; s++)
+            for (var x = 0; x < slotCount; x++)
             {
+                // Write in xivbars' order, which differs from the game's for cross hotbars.
+                var s = layout.Kind == BarKind.Cross ? CrossSlots.FromXivBars(x) : x;
                 var slot = bar?.Slots[s] ?? Slot.Empty;
                 var code = EncodeSlot(slot, isRoleAction);
                 if (code == null)

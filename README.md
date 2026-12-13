@@ -2,7 +2,7 @@
 
 A Dalamud plugin for Final Fantasy XIV that saves, loads and shares hotbar layouts.
 
-> **Status: early work in progress.** Nothing below works yet; this is what it's being built to do.
+> **Status: early work in progress.** Everything below is built but not yet tested in game, so expect rough edges.
 > See [docs/plan.md](docs/plan.md).
 
 ## What it does
@@ -14,7 +14,8 @@ A Dalamud plugin for Final Fantasy XIV that saves, loads and shares hotbar layou
 - **Export to xivbars.** Turn your current bars into a xivbars link.
 - **Share codes.** Copy your bars as a text code and paste one back in. Share codes can
   hold things xivbars can't, like items, emotes, gearsets and macros.
-- **Copy as macros.** Turn your bars into `/hotbar` macro text for friends who don't use plugins.
+- **Make macros.** Turn any layout into `/hotbar` and `/crosshotbar` macro text for friends
+  who don't use plugins. Barkeep only writes the text; you run the macros yourself.
 - **See it before you apply it.** Layouts are drawn the way they look in game, with the
   game's icons, and every slot that would change is marked. Hover a slot to see what's there now.
 - **Backups and undo.** Your bars are backed up before every Apply, and one click puts them back.

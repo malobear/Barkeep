@@ -73,6 +73,14 @@ public partial class MainWindow
             ImGui.SameLine();
             if (ImGui.Button("Open in xivbars"))
                 ReadCurrent(kind, job, OpenInXivBars);
+            ImGui.SameLine();
+            if (ImGui.Button("Macros"))
+                ReadCurrent(kind, job, layout =>
+                {
+                    showMacros = true;
+                    SetPreview(layout, []);
+                    SetStatus($"Macros for your {job} {KindName(kind)} are in the Load & apply tab.");
+                });
         }
     }
 

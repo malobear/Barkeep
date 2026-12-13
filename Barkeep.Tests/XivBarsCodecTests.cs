@@ -16,6 +16,9 @@ public class XivBarsCodecTests
 
     private static readonly HashSet<uint> RoleActions = [7559, 7560, 7561, 7562];
 
+    private static Slot Named(Slot[] slots, string gameName) =>
+        slots[Enumerable.Range(0, 16).Single(i => CrossSlots.GameSlotName(i) == gameName)];
+
     private static string Padded(string codes, int total) =>
         string.Join(',', codes.Split(',').Concat(Enumerable.Repeat("0", total - codes.Split(',').Length)));
 
@@ -80,20 +83,23 @@ public class XivBarsCodecTests
         // Sets 4 to 8 are all empty, so they're left out and won't be touched.
         Assert.Equal([1, 2, 3], layout.Bars.Select(b => b.Number));
 
+        // Slots land in the game's order (Left, Up, Right, Down in each group), not xivbars' order.
         var set1 = layout.Bars[0].Slots;
-        Assert.Equal(new Slot(SlotType.Action, 3573), set1[0]);   // Ley Lines
-        Assert.Equal(new Slot(SlotType.Action, 7561), set1[4]);   // Swiftcast (role action)
-        Assert.Equal(new Slot(SlotType.Action, 16505), set1[15]); // Despair
+        Assert.Equal(new Slot(SlotType.Action, 3573), Named(set1, "LDD"));  // Ley Lines
+        Assert.Equal(new Slot(SlotType.Action, 155), Named(set1, "LDL"));   // Aetherial Manipulation
+        Assert.Equal(new Slot(SlotType.Action, 7561), Named(set1, "LAD"));  // Swiftcast (role action)
+        Assert.Equal(new Slot(SlotType.Action, 16505), Named(set1, "RAR")); // Despair
+        Assert.Equal(new Slot(SlotType.Action, 3573), set1[3]);             // LDD is the game's 4th slot
 
         var set3 = layout.Bars[2].Slots;
-        Assert.True(set3[12].IsEmpty);
-        Assert.Equal(new Slot(SlotType.GeneralAction, 3), set3[14]); // Limit Break
+        Assert.True(Named(set3, "RAD").IsEmpty);
+        Assert.Equal(new Slot(SlotType.GeneralAction, 3), Named(set3, "RAU")); // Limit Break
 
-        // The two macro placeholders on set 2 can't be placed.
+        // The two macro placeholders on set 2 (LDL and RDL) can't be placed.
         Assert.Equal(2, skipped.Count);
         Assert.All(skipped, s => Assert.Equal("m25", s.Code));
-        Assert.Equal([(2, 2), (2, 10)], skipped.Select(s => (s.Bar, s.Slot)));
-        Assert.True(layout.Bars[1].Slots[1].IsEmpty);
+        Assert.Equal([(2, 1), (2, 9)], skipped.Select(s => (s.Bar, s.Slot)).Order());
+        Assert.True(Named(layout.Bars[1].Slots, "LDL").IsEmpty);
     }
 
     [Fact]

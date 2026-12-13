@@ -41,18 +41,14 @@ public static class BarView
 
     private static uint Rgba(Vector4 c) => Rgba(c.X, c.Y, c.Z, c.W);
 
-    /// <summary>
-    /// Where each cross hotbar slot sits within its diamond of 4. This follows xivbars' order
-    /// (down, left, up, right) and still needs checking against the game (build step 6);
-    /// if it's wrong, this table is the one place to fix.
-    /// </summary>
-    private static readonly Vector2[] DiamondSpots =
-    [
-        new(1, 2), // down
-        new(0, 1), // left
-        new(1, 0), // up
-        new(2, 1), // right
-    ];
+    /// <summary>Where a slot sits in its diamond of 4. The slot order itself lives in <see cref="CrossSlots"/>.</summary>
+    private static Vector2 DiamondSpot(int gameIndex) => CrossSlots.Direction(gameIndex) switch
+    {
+        'L' => new Vector2(0, 1),
+        'U' => new Vector2(1, 0),
+        'R' => new Vector2(2, 1),
+        _ => new Vector2(1, 2),
+    };
 
     /// <summary>Draws one bar. <paramref name="change"/> and <paramref name="before"/> are optional, for comparing.</summary>
     public static void DrawBar(string id, BarKind kind, Slot[] slots, float alpha = 1f,
@@ -68,7 +64,7 @@ public static class BarView
         if (kind == BarKind.Hotbar)
         {
             for (var s = 0; s < slots.Length; s++)
-                DrawSlot(drawList, origin + new Vector2(s * (size + gap), 0), size, slots[s], s, alpha, change, before);
+                DrawSlot(drawList, origin + new Vector2(s * (size + gap), 0), size, kind, slots[s], s, alpha, change, before);
             total = new Vector2(slots.Length * (size + gap), size);
         }
         else
@@ -81,8 +77,8 @@ public static class BarView
                 for (var i = 0; i < 4; i++)
                 {
                     var s = group * 4 + i;
-                    var spot = DiamondSpots[i] * size;
-                    DrawSlot(drawList, origin + new Vector2(x, 0) + spot, size, slots[s], s, alpha, change, before);
+                    var spot = DiamondSpot(s) * size;
+                    DrawSlot(drawList, origin + new Vector2(x, 0) + spot, size, kind, slots[s], s, alpha, change, before);
                 }
             }
             total = new Vector2(4 * (diamond + gap * 2) + gap * 6, diamond);
@@ -91,7 +87,7 @@ public static class BarView
         ImGui.Dummy(total);
     }
 
-    private static void DrawSlot(ImDrawListPtr drawList, Vector2 min, float size, Slot slot, int index, float alpha,
+    private static void DrawSlot(ImDrawListPtr drawList, Vector2 min, float size, BarKind kind, Slot slot, int index, float alpha,
         System.Func<int, SlotChange>? change, System.Func<int, Slot?>? before)
     {
         var max = min + new Vector2(size, size);
@@ -136,7 +132,7 @@ public static class BarView
 
         if (ImGui.IsMouseHoveringRect(min, max) && ImGui.IsWindowHovered())
         {
-            var tip = $"Slot {index + 1}: {GameData.SlotName(slot)}";
+            var tip = (kind == BarKind.Cross ? $"{CrossSlots.GameSlotName(index)}: " : $"Slot {index + 1}: ") + GameData.SlotName(slot);
             var was = before?.Invoke(index);
             if (was != null && was.Value != slot)
                 tip += $"\nNow: {GameData.SlotName(was.Value)}";

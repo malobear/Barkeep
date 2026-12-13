@@ -117,3 +117,20 @@
 - The diamond positions follow xivbars' order (down, left, up, right) and still need checking
   in game (step 6). It's one small table in `BarView.cs` if it's wrong.
 - Builds clean; 65 tests pass (17 new for the library). **Not tried in game yet.**
+
+## 2026-12-12: Saved xivbars links and macros (build step 7)
+
+- **Saved xivbars links** (`/job/BLM/80508`) now load: `Online/XivBarsClient.cs` asks the
+  site for that one layout when you press Read it. It sends only the layout number, with
+  a 15-second timeout and a size cap on the reply. Errors come back as plain messages.
+- **Make macros** (`Layouts/MacroText.cs`): turns the loaded layout into `/hotbar` or
+  `/crosshotbar` lines, 15 per macro, each with a Copy button. There's an option to empty each bar first.
+  Barkeep never runs them. You can do it from the Load & apply tab, or with **Macros** next to your bars.
+  - Checked the command syntax on the official Lodestone pages. Cross hotbars use `set`
+    (not `action`) and slot names like `LDL`. xivbars' own macro export uses `action` there.
+  - Macros, gear sets and menu commands have no text command, so they're listed as left out.
+- **Cross hotbar slot order:** the Lodestone numbering (LDL = LD1, LDU = LD2, LDR = LD3,
+  LDD = LD4) means the game goes Left, Up, Right, Down in each group, while xivbars goes
+  Down, Left, Up, Right. Added `Layouts/CrossSlots.cs` as the one table for this. It's used
+  by xivbars import and export, the preview diamonds, and macro slot names. Still to confirm in game.
+- Builds clean; 74 tests pass (macros and slot order added). **Not tried in game yet.**

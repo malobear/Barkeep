@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Barkeep.Library;
+using Barkeep.Online;
 using Barkeep.Windows;
 using Dalamud.Game.Command;
 using Dalamud.Interface.Windowing;
@@ -26,6 +27,7 @@ public sealed class Plugin : IDalamudPlugin
     public Backups Backups { get; }
     public LayoutLibrary Library { get; }
     public FolderWatcher Watcher { get; } = new();
+    public XivBarsClient XivBars { get; } = new(typeof(Plugin).Assembly.GetName().Version?.ToString(3) ?? "0");
 
     private readonly WindowSystem windowSystem = new("Barkeep");
     private readonly MainWindow mainWindow;
@@ -66,6 +68,7 @@ public sealed class Plugin : IDalamudPlugin
         CommandManager.RemoveHandler(CommandName);
         windowSystem.RemoveAllWindows();
         Watcher.Dispose();
+        XivBars.Dispose();
     }
 
     private void OnCommand(string command, string args)

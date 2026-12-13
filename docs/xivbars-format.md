@@ -74,8 +74,18 @@ Set 2 has `m25` (a macro placeholder) twice, and set 3 has `g3` (Limit Break) an
 Sets 4 to 8 are all `0`.
 
 The xivbars slot names are: L/R = left or right side, D/A = D-pad or action buttons,
-then the direction (Down, Left, Up, Right). **Still to check in game:** that the game's
-cross hotbar slot numbers 0 to 15 run in this same order.
+then the direction. In each group of 4, xivbars goes **Down, Left, Up, Right**.
+
+### Cross hotbar slot order: xivbars vs the game
+
+The official Lodestone page for `/crosshotbar` numbers the game's slot names
+`LDL` (LD1), `LDU` (LD2), `LDR` (LD3), `LDD` (LD4), and the same for LA, RD and RA.
+So the game goes **Left, Up, Right, Down** in each group, a quarter turn from xivbars.
+
+Barkeep keeps layouts in the game's order and turns xivbars layouts round on the way in and
+out. That all lives in one table, `Barkeep/Layouts/CrossSlots.cs`. In the decoded example above,
+Ley Lines (xivbars `LDD`) lands in the game's 4th slot. **Still to confirm in game**: that the
+game's slot numbers 0 to 15 follow the Lodestone numbering (LD, LA, RD, RA, each L-U-R-D).
 
 ## xivbars' own "Export to Macro"
 
@@ -89,6 +99,11 @@ The site can turn a layout into macro text like:
 
 These are grouped 15 lines per macro (the game's macro limit). It skips main commands,
 macro icons and FC actions. Names are in the site's language.
+
+For cross hotbars, the site writes `/chotbar action ...`. But the Lodestone page says the
+`/crosshotbar` (or `/chotbar`) subcommand for actions is **`set`**, as in
+`/crosshotbar set "Fire" 1 LDL`. Barkeep's own "Make macros" uses `set`, along with
+`blueaction` for Blue Mage spells and `minion`, `mount`, `item` and `emote` where they fit.
 
 ## How Bartender exported to xivbars (now switched off)
 

@@ -28,6 +28,15 @@ public partial class MainWindow : Window
     private bool clearEmpty;
     private bool showNow;
 
+    // Fetching a saved xivbars layout.
+    private Task<XivBarsLayout>? fetching;
+
+    // "Make macros" for the loaded layout.
+    private bool showMacros;
+    private bool macrosClearFirst;
+    private List<string> macros = [];
+    private List<SkippedSlot> macroSkipped = [];
+
     // Your own bars, when "Show" is pressed.
     private Layout? current;
 
@@ -57,6 +66,7 @@ public partial class MainWindow : Window
     public override void Draw()
     {
         CheckRunning();
+        CheckFetching();
 
         var job = GameData.CurrentJob();
         if (job.Length == 0)
@@ -113,8 +123,11 @@ public partial class MainWindow : Window
         ImGui.TextUnformatted("Paste a share code or xivbars link, or pick one from the Library tab.");
         ImGui.SetNextItemWidth(-1);
         ImGui.InputTextMultiline("##paste", ref pasteBox, 60_000, new Vector2(-1, 50));
-        if (ImGui.Button("Read it"))
-            ReadPasted();
+        using (ImRaii.Disabled(fetching != null))
+        {
+            if (ImGui.Button(fetching != null ? "Fetching from xivbars..." : "Read it"))
+                ReadPasted();
+        }
         ImGui.SameLine();
         if (ImGui.Button("Clear"))
         {
@@ -132,9 +145,18 @@ public partial class MainWindow : Window
         if (preview.Note.Length > 0)
             ImGui.TextWrapped(preview.Note);
 
-        ImGui.SameLine(ImGui.GetContentRegionAvail().X - 110);
+        ImGui.SameLine(ImGui.GetContentRegionAvail().X - 220);
+        if (ImGui.Button(showMacros ? "Hide macros" : "Make macros"))
+        {
+            showMacros = !showMacros;
+            BuildMacros();
+        }
+        ImGui.SameLine();
         if (ImGui.Button("Save to library"))
             StartSave(preview);
+
+        if (showMacros)
+            DrawMacros();
 
         var why = HotbarWriter.WhyCantApply(preview);
         if (why != null)
@@ -150,6 +172,45 @@ public partial class MainWindow : Window
         var now = HotbarReader.ReadCurrent(preview.Kind, job, out _, Enumerable.Range(1, Layout.BarCount(preview.Kind)).ToList());
         ImGui.TextDisabled("Green: will change.  Red: will be emptied.  Yellow: can't be placed, stays as it is.  Hover a slot for details.");
         BarView.DrawPreview(preview, now, applyBars, clearEmpty, previewSkipped, showNow);
+    }
+
+    // --- Macros -----------------------------------------------------------------------------
+
+    private void BuildMacros()
+    {
+        macros = [];
+        macroSkipped = [];
+        if (preview != null)
+            macros = MacroText.Build(preview, GameData.MacroCommandFor, macrosClearFirst, out macroSkipped);
+    }
+
+    private void DrawMacros()
+    {
+        ImGui.Separator();
+        ImGui.TextWrapped("These macros rebuild this layout with the game's own /hotbar commands, for anyone without " +
+                          "Barkeep. Barkeep only makes the text: paste each one into a macro and run it yourself, on the right job, outside PvP.");
+        if (ImGui.Checkbox("Empty each bar first (adds a \"remove ... all\" line per bar)", ref macrosClearFirst))
+            BuildMacros();
+
+        for (var i = 0; i < macros.Count; i++)
+        {
+            using var id = ImRaii.PushId(i);
+            ImGui.TextUnformatted($"Macro {i + 1} of {macros.Count}");
+            ImGui.SameLine();
+            if (ImGui.SmallButton("Copy"))
+            {
+                ImGui.SetClipboardText(macros[i]);
+                SetStatus($"Copied macro {i + 1}.");
+            }
+            var text = macros[i];
+            var lines = text.Split('\n').Length;
+            ImGui.InputTextMultiline("##macro", ref text, 4000,
+                new Vector2(-1, (lines + 1) * ImGui.GetTextLineHeightWithSpacing()), ImGuiInputTextFlags.ReadOnly);
+        }
+
+        foreach (var skip in macroSkipped)
+            ImGui.TextColored(ImGuiColors.DalamudYellow, $"Not in the macros: bar {skip.Bar} slot {skip.Slot}. {skip.Reason}");
+        ImGui.Separator();
     }
 
     private void DrawApplyControls(Layout layout)
@@ -252,8 +313,9 @@ public partial class MainWindow : Window
                 var link = XivBarsCodec.ParseLink(pasteBox);
                 if (link.Inline == null)
                 {
-                    SetStatus("Saved xivbars layouts need fetching from the site, which comes in a later version. " +
-                              "For now, open the layout on xivbars and copy its \"new\" link.", true);
+                    // A saved layout: ask xivbars for it. Only happens because you pressed Read it.
+                    fetching = plugin.XivBars.FetchAsync(link.LayoutId!.Value);
+                    SetStatus($"Fetching layout {link.LayoutId} from xivbars...");
                     return;
                 }
                 layout = XivBarsCodec.Decode(link.Inline, out skipped);
@@ -267,6 +329,31 @@ public partial class MainWindow : Window
         }
     }
 
+    private void CheckFetching()
+    {
+        if (fetching is not { IsCompleted: true })
+            return;
+
+        var task = fetching;
+        fetching = null;
+        try
+        {
+            var fetched = task.GetAwaiter().GetResult();
+            var layout = XivBarsCodec.Decode(fetched, out var skipped);
+            SetPreview(layout, skipped);
+            SetStatus($"Got \"{fetched.Title}\" from xivbars. Check the preview below.");
+        }
+        catch (LayoutFormatException e)
+        {
+            SetStatus(e.Message, true);
+        }
+        catch (Exception e)
+        {
+            Plugin.Log.Error(e, "Fetching from xivbars failed");
+            SetStatus("Something went wrong fetching from xivbars.", true);
+        }
+    }
+
     /// <summary>Puts a layout in the Load &amp; apply tab and switches to it.</summary>
     private void SetPreview(Layout? layout, List<SkippedSlot> skipped)
     {
@@ -274,6 +361,7 @@ public partial class MainWindow : Window
         previewSkipped = skipped;
         applyBars.Clear();
         clearEmpty = false;
+        BuildMacros();
         if (layout == null)
             return;
 

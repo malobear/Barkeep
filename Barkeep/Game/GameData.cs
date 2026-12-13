@@ -62,6 +62,41 @@ public static class GameData
     private static string? Exists<T>(uint id) where T : struct, IExcelRow<T> =>
         Plugin.DataManager.GetExcelSheet<T>().HasRow(id) ? null : $"The game has no {typeof(T).Name} with ID {id}.";
 
+    private const uint BlueMageJobId = 36;
+
+    /// <summary>
+    /// The /hotbar subcommand and name that place this slot, or null if no text command can
+    /// (macros, gear sets and menu commands have none). Names are in your game language,
+    /// which is what the commands expect.
+    /// </summary>
+    public static MacroCommand? MacroCommandFor(Slot slot)
+    {
+        var sub = slot.Type switch
+        {
+            SlotType.Action => IsBlueMageSpell(slot.Id) ? "blueaction" : "action",
+            SlotType.CraftAction => "action",
+            SlotType.GeneralAction => "general",
+            SlotType.BuddyAction => "companion",
+            SlotType.PetAction => "pet",
+            SlotType.Item => "item",
+            SlotType.Emote => "emote",
+            SlotType.Companion => "minion",
+            SlotType.Mount => "mount",
+            _ => null,
+        };
+        if (sub == null)
+            return null;
+
+        // Items are named without the (HQ) marker Barkeep adds for display.
+        var name = slot.Type == SlotType.Item
+            ? Name<Item>(slot.Id % CollectableOffset, i => i.Name.ToString())
+            : SlotName(slot);
+        return name.StartsWith("Unknown (") || name.StartsWith("Unnamed (") ? null : new MacroCommand(sub, name);
+    }
+
+    private static bool IsBlueMageSpell(uint actionId) =>
+        Plugin.DataManager.GetExcelSheet<Action>().TryGetRow(actionId, out var action) && action.ClassJob.RowId == BlueMageJobId;
+
     /// <summary>A readable name for whatever is in a slot, for previews and lists.</summary>
     public static string SlotName(Slot slot) => slot.Type switch
     {
