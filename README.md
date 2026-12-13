@@ -36,7 +36,11 @@ Needs the .NET 10 SDK and XIVLauncher with Dalamud installed.
 
 ```
 dotnet build -c Release
+dotnet test -c Release
 ```
+
+The tests cover reading and writing layouts (xivbars links, share codes, library files)
+and don't need the game running.
 
 Then add `Barkeep\bin\x64\Release\Barkeep.dll` under
 `/xlsettings` → Experimental → Dev Plugin Locations.

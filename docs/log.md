@@ -45,3 +45,16 @@
   Dropped the sample goat picture and sample windows.
 - Wrote the README. Builds clean (0 warnings).
 - Made a private GitHub repo, `malobear/Barkeep`. Nothing pushed yet.
+
+## 2026-12-12: Reading and writing layouts (build step 2)
+
+- `Barkeep/Layouts/` is plain C# with no game code, so it can be tested without the game:
+  - `Layout.cs`: the model (job, normal or cross hotbars, bars, slots). Slot type numbers
+    match the game's, and every layout gets bounds-checked, because the game doesn't check them itself.
+  - `XivBarsCodec.cs`: reads xivbars links (saved and `/new?s=`), decodes slot codes,
+    builds export links, and reads the site's layout reply. Refuses PvP layouts.
+    All-empty bars are left out, so applying won't wipe them.
+  - `LayoutFormat.cs`: Barkeep's own format. Library files are readable JSON; share codes are
+    the same JSON zipped, starting `BARKEEP1:`. It has size limits so a bad code can't blow up.
+- `Barkeep.Tests`: 48 tests, all passing, including the real Black Mage layout from
+  `xivbars-format.md` decoded slot by slot and exported back.

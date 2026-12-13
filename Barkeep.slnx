@@ -2,4 +2,5 @@
   <Project Path="Barkeep/Barkeep.csproj">
     <Platform Project="x64" />
   </Project>
+  <Project Path="Barkeep.Tests/Barkeep.Tests.csproj" />
 </Solution>
