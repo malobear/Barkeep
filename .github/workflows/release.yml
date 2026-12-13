@@ -30,7 +30,9 @@ jobs:
         Expand-Archive -Force dalamud.zip "$env:AppData\XIVLauncher\addon\Hooks\dev"
 
     - name: Build
-      run: dotnet build Barkeep/Barkeep.csproj --configuration Release
+      # Build the solution like the Build check does: it sets the x64 platform, which puts the
+      # output in Barkeep/bin/x64/Release (building the project alone puts it in bin/Release).
+      run: dotnet build --configuration Release
 
     - name: Make repo.json (also checks the tag matches the version)
       run: python .github/scripts/make_repo_json.py Barkeep/bin/x64/Release/Barkeep/Barkeep.json "${{ github.ref_name }}" "${{ github.repository }}" "$env:RUNNER_TEMP/repo.json"

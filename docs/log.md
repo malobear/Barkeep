@@ -273,3 +273,7 @@ the main set (`xhb`), the W cross hotbar set (`wxhb`) and the expanded hold set 
   the first version installable from the custom repository (once the repo is public).
 - Not fully tested in game yet: the controller settings readings were checked against the game
   screens, the rest of the test list in `docs/submission.md` is still to do.
+- The first Release run failed before making anything: it built only the plugin project, which
+  puts the files in `bin/Release` instead of `bin/x64/Release`. Now it builds the whole
+  solution, like the Build check does (checked here that the files land where the workflow
+  looks). The `v0.1.0.0` tag gets moved to the fixed commit and pushed again.
