@@ -1,10 +1,13 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Threading.Tasks;
 using Barkeep.Game;
 using Barkeep.Layouts;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Colors;
+using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using Dalamud.Utility;
 
@@ -17,7 +20,16 @@ public class MainWindow : Window
     private string pasteBox = string.Empty;
     private Layout? preview;
     private List<SkippedSlot> previewSkipped = [];
+    private readonly Dictionary<int, bool> applyBars = [];
+    private bool clearEmpty;
+
     private Layout? current;
+
+    private Task<ApplyResult>? running;
+    private bool runningIsUndo;
+    private Layout? undoBackup;
+    private List<SkippedSlot> lastSkipped = [];
+
     private string status = string.Empty;
     private bool statusIsError;
 
@@ -26,13 +38,15 @@ public class MainWindow : Window
         this.plugin = plugin;
         SizeConstraints = new WindowSizeConstraints
         {
-            MinimumSize = new Vector2(460, 360),
+            MinimumSize = new Vector2(480, 380),
             MaximumSize = new Vector2(float.MaxValue, float.MaxValue),
         };
     }
 
     public override void Draw()
     {
+        CheckRunning();
+
         var job = GameData.CurrentJob();
         if (job.Length == 0)
         {
@@ -54,8 +68,12 @@ public class MainWindow : Window
         {
             ImGui.Separator();
             ImGui.TextColored(statusIsError ? ImGuiColors.DalamudRed : ImGuiColors.HealerGreen, status);
+            foreach (var skip in lastSkipped)
+                ImGui.TextColored(ImGuiColors.DalamudYellow, $"Skipped bar {skip.Bar} slot {skip.Slot} ({skip.Code}): {skip.Reason}");
         }
     }
+
+    // --- Your bars ---------------------------------------------------------------------------
 
     private void DrawYourBars(string job)
     {
@@ -90,6 +108,18 @@ public class MainWindow : Window
             ImGui.PopID();
         }
 
+        if (undoBackup != null)
+        {
+            var why = HotbarWriter.WhyCantApply(undoBackup);
+            using (ImRaii.Disabled(why != null || running != null))
+            {
+                if (ImGui.Button("Undo last apply"))
+                    StartApply(undoBackup, undoBackup.Bars.Select(b => b.Number).ToList(), clear: true, isUndo: true);
+            }
+            ImGui.SameLine();
+            ImGui.TextDisabled(why ?? $"Puts back your {undoBackup.Job} bars from before.");
+        }
+
         if (current != null)
         {
             ImGui.Spacing();
@@ -97,9 +127,11 @@ public class MainWindow : Window
         }
     }
 
+    // --- Paste, preview, apply ---------------------------------------------------------------
+
     private void DrawPasteBox()
     {
-        ImGui.TextUnformatted("Check a share code or xivbars link");
+        ImGui.TextUnformatted("Load a share code or xivbars link");
         ImGui.SetNextItemWidth(-1);
         ImGui.InputTextMultiline("##paste", ref pasteBox, 60_000, new Vector2(-1, 60));
 
@@ -109,28 +141,102 @@ public class MainWindow : Window
         if (ImGui.Button("Clear"))
         {
             pasteBox = string.Empty;
-            preview = null;
-            previewSkipped = [];
-            status = string.Empty;
+            SetPreview(null, []);
+            SetStatus(string.Empty);
         }
 
-        if (preview != null)
+        if (preview == null)
+            return;
+
+        ImGui.Spacing();
+        DrawLayout(preview, previewSkipped);
+        ImGui.Spacing();
+        DrawApplyPanel(preview);
+    }
+
+    private void DrawApplyPanel(Layout layout)
+    {
+        var why = HotbarWriter.WhyCantApply(layout);
+        if (why != null)
         {
-            ImGui.Spacing();
-            DrawLayout(preview, previewSkipped);
-            ImGui.TextDisabled("Applying layouts to your bars comes in a later version.");
+            // This is checked every frame, so Apply lights up as soon as you switch job.
+            ImGui.TextColored(ImGuiColors.DalamudYellow, why);
+            return;
         }
+
+        ImGui.TextUnformatted("Bars to apply:");
+        foreach (var bar in layout.Bars.OrderBy(b => b.Number))
+        {
+            var on = applyBars.GetValueOrDefault(bar.Number);
+            ImGui.SameLine();
+            if (ImGui.Checkbox($"{bar.Number}##apply", ref on))
+                applyBars[bar.Number] = on;
+            if (ImGui.IsItemHovered() && HotbarReader.IsShared(layout.Kind, bar.Number))
+                ImGui.SetTooltip("This bar is shared, so changing it changes it on every job.");
+        }
+
+        ImGui.Checkbox("Also empty slots that are empty in this layout", ref clearEmpty);
+
+        var chosen = applyBars.Where(x => x.Value).Select(x => x.Key).ToList();
+        var kind = layout.Kind == BarKind.Cross ? "cross hotbars" : "hotbars";
+        using (ImRaii.Disabled(chosen.Count == 0 || running != null))
+        {
+            if (ImGui.Button($"Apply {chosen.Count} bar(s) to your {layout.Job} {kind}"))
+                StartApply(layout, chosen, clearEmpty, isUndo: false);
+        }
+        ImGui.SameLine();
+        ImGui.TextDisabled("Your current bars are backed up first.");
+    }
+
+    private void StartApply(Layout layout, List<int> bars, bool clear, bool isUndo)
+    {
+        runningIsUndo = isUndo;
+        lastSkipped = [];
+        var backups = isUndo ? null : plugin.Backups;
+        // Game functions have to be called on the game's own thread.
+        running = Plugin.Framework.RunOnFrameworkThread(() => HotbarWriter.Apply(layout, bars, clear, backups, readFromGame: isUndo));
+    }
+
+    private void CheckRunning()
+    {
+        if (running is not { IsCompleted: true })
+            return;
+
+        var task = running;
+        running = null;
+
+        if (task.IsFaulted)
+        {
+            var error = task.Exception?.GetBaseException();
+            if (error is not InvalidOperationException)
+                Plugin.Log.Error(error, "Applying a layout failed");
+            SetStatus(error?.Message ?? "Something went wrong.", true);
+            return;
+        }
+
+        var result = task.Result;
+        lastSkipped = result.Skipped;
+        if (runningIsUndo)
+        {
+            undoBackup = null;
+            SetStatus("Your bars are back how they were.");
+            return;
+        }
+
+        undoBackup = result.Backup;
+        SetStatus($"Done: {result.Written} slot(s) set. Backup saved as {System.IO.Path.GetFileName(result.BackupPath)}.");
     }
 
     private void ReadPasted()
     {
-        preview = null;
-        previewSkipped = [];
+        SetPreview(null, []);
         try
         {
+            Layout layout;
+            List<SkippedSlot> skipped = [];
             if (LayoutFormat.LooksLikeShareCode(pasteBox))
             {
-                preview = LayoutFormat.FromShareCode(pasteBox);
+                layout = LayoutFormat.FromShareCode(pasteBox);
             }
             else
             {
@@ -141,8 +247,9 @@ public class MainWindow : Window
                               "For now, open the layout on xivbars and copy its \"new\" link.", true);
                     return;
                 }
-                preview = XivBarsCodec.Decode(link.Inline, out previewSkipped);
+                layout = XivBarsCodec.Decode(link.Inline, out skipped);
             }
+            SetPreview(layout, skipped);
             SetStatus("Read it fine.");
         }
         catch (LayoutFormatException e)
@@ -151,7 +258,23 @@ public class MainWindow : Window
         }
     }
 
-    private void ReadCurrent(BarKind kind, string job, System.Action<Layout> then)
+    private void SetPreview(Layout? layout, List<SkippedSlot> skipped)
+    {
+        preview = layout;
+        previewSkipped = skipped;
+        applyBars.Clear();
+        clearEmpty = false;
+        if (layout == null)
+            return;
+
+        // Shared bars start unticked, since changing them changes every job.
+        foreach (var bar in layout.Bars)
+            applyBars[bar.Number] = !HotbarReader.IsShared(layout.Kind, bar.Number);
+    }
+
+    // --- Helpers -----------------------------------------------------------------------------
+
+    private void ReadCurrent(BarKind kind, string job, Action<Layout> then)
     {
         var layout = HotbarReader.ReadCurrent(kind, job, out var whyNot);
         if (layout == null)
@@ -174,17 +297,20 @@ public class MainWindow : Window
             var filled = bar.Slots
                 .Select((slot, i) => (slot, i))
                 .Where(x => !x.slot.IsEmpty)
-                .Select(x => $"{x.i + 1}: {GameData.SlotName(x.slot)}");
-            ImGui.TextWrapped($"Bar {bar.Number}{shared}  {string.Join("   ", filled)}");
+                .Select(x => $"{x.i + 1}: {GameData.SlotName(x.slot)}")
+                .ToList();
+            ImGui.TextWrapped($"Bar {bar.Number}{shared}  {(filled.Count == 0 ? "(empty)" : string.Join("   ", filled))}");
         }
 
         foreach (var skip in skipped)
-            ImGui.TextColored(ImGuiColors.DalamudYellow, $"Skipped bar {skip.Bar} slot {skip.Slot} ({skip.Code}): {skip.Reason}");
+            ImGui.TextColored(ImGuiColors.DalamudYellow, $"Can't place bar {skip.Bar} slot {skip.Slot} ({skip.Code}): {skip.Reason}");
     }
 
     private void SetStatus(string text, bool isError = false)
     {
         status = text;
         statusIsError = isError;
+        if (text.Length == 0)
+            lastSkipped = [];
     }
 }

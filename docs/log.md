@@ -70,3 +70,24 @@
   the reader works). Plus a paste box that reads a share code or a xivbars `/new` link
   and shows what's in it. Nothing applies to your bars yet.
 - Builds clean; the 48 tests still pass. **Not tried in game yet.**
+
+## 2026-12-12: Applying layouts, backups and undo (build step 4)
+
+- `Game/HotbarWriter.cs` is the only part of Barkeep that changes the game. For each slot it
+  calls `SetAndSaveSlot`, the same thing as dragging an action onto the bar, on the game's
+  own thread. Before writing it checks again: logged in, right job, PvP bars not showing.
+- **Safety:** only slot types Barkeep knows, and only IDs that exist in the game's data,
+  get written (macros and gear sets have a sane range check). Anything else is skipped and listed.
+- **Backup first:** the bars about to change (empty ones too) are saved to
+  `<library>\Backups\<date> <job> <kind>.barkeep.json`. If the backup can't be saved,
+  nothing is changed. The oldest backups past the setting (10) are removed.
+- **Undo last apply** puts those bars back exactly, including slot types Barkeep wouldn't
+  place from a code, since they came straight off your bars.
+- Apply panel: tick which bars to apply (shared bars start unticked), optionally empty slots
+  that are empty in the layout. If you're on the wrong job it says "Switch to X", and Apply
+  appears as soon as you do. It never switches for you.
+- Works for share codes and xivbars `/new` links. Cross hotbar slot order from xivbars is
+  still to check in game (step 6).
+- Checked Bartender for comparison: it also writes raw slot types and IDs back through the
+  game's own functions.
+- Builds clean; 48 tests pass. **Not tried in game yet.**

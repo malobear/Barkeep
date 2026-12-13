@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Barkeep.Layouts;
 using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 
@@ -14,10 +16,11 @@ public static unsafe class HotbarReader
         kind == BarKind.Cross ? (uint)(Layout.HotbarCount + barNumber - 1) : (uint)(barNumber - 1);
 
     /// <summary>
-    /// Reads every bar of one kind for the current job. Bars with nothing on them are left out.
+    /// Reads every bar of one kind for the current job. Bars with nothing on them are left out,
+    /// unless they're listed in <paramref name="keepBars"/> (backups need to remember empty bars too).
     /// Returns null (with a reason) when the bars can't be read, like while PvP hotbars are showing.
     /// </summary>
-    public static Layout? ReadCurrent(BarKind kind, string job, out string? whyNot)
+    public static Layout? ReadCurrent(BarKind kind, string job, out string? whyNot, IReadOnlyCollection<int>? keepBars = null)
     {
         whyNot = null;
         var module = RaptureHotbarModule.Instance();
@@ -51,7 +54,7 @@ public static unsafe class HotbarReader
                 any |= !slots[s].IsEmpty;
             }
 
-            if (any)
+            if (any || (keepBars?.Contains(number) ?? false))
                 layout.Bars.Add(new Bar { Number = number, Slots = slots });
         }
 

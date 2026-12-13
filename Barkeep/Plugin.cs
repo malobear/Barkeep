@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Barkeep.Library;
 using Barkeep.Windows;
 using Dalamud.Game.Command;
 using Dalamud.Interface.Windowing;
@@ -16,10 +17,12 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static IPlayerState PlayerState { get; private set; } = null!;
     [PluginService] internal static IDataManager DataManager { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
+    [PluginService] internal static IFramework Framework { get; private set; } = null!;
 
     private const string CommandName = "/barkeep";
 
     public Configuration Configuration { get; }
+    public Backups Backups { get; }
 
     private readonly WindowSystem windowSystem = new("Barkeep");
     private readonly MainWindow mainWindow;
@@ -28,6 +31,7 @@ public sealed class Plugin : IDalamudPlugin
     public Plugin()
     {
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+        Backups = new Backups(() => LibraryPath, () => Configuration.BackupsToKeep);
 
         mainWindow = new MainWindow(this);
         settingsWindow = new SettingsWindow(this);
