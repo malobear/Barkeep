@@ -1,3 +1,6 @@
+// Barkeep: The Library tab of the main window: your bars right now, and your saved layout files.
+// File work is done by Library/LayoutLibrary.cs; this file only draws it and reports errors.
+
 using System;
 using System.IO;
 using System.Linq;

@@ -175,3 +175,13 @@
 - **Items too** (Malobear's call): items now go on even if you have none, so a raid layout can
   hold the right food and potions before you've bought them. The game does this itself when
   you run out (the slot stays, at 0). The hover note says you have none right now.
+
+## 2026-12-12: Making the code easier to follow
+
+- New `docs/how-it-works.md`: a plain-language tour. What each folder does, what happens
+  step by step when you apply a layout, the three places reviewers look hardest (the one
+  write to your bars, the one online call, the file deletes), why each safety check is there,
+  a short glossary, and likely reviewer questions with answers.
+- Every source file now starts with a two or three line note: what it's for and what it
+  works with. The two most important ones (`HotbarWriter.cs`, `XivBarsClient.cs`) say so in capitals.
+- No code changes. Builds clean; 74 tests pass.

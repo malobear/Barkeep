@@ -1,3 +1,6 @@
+// Barkeep: Notices when layout files appear, change or disappear in the library folder,
+// so the Library tab refreshes by itself. Only raises a flag; changes nothing.
+
 using System;
 using System.IO;
 using Barkeep.Layouts;

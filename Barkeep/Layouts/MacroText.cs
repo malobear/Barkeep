@@ -1,3 +1,7 @@
+// Barkeep: Turns a layout into /hotbar and /crosshotbar macro text for people without plugins.
+// Only makes text; never runs anything. Names come from Game/GameData.cs.
+// Plain C#, tested in Barkeep.Tests/MacroTextTests.cs.
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

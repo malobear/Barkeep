@@ -141,7 +141,7 @@ The D17 build has no internet and builds the `project_path` (`Barkeep`). The tes
 the repo shouldn't matter, but check the bot's first build output.
 
 ### S5. Size (low)
-About 2,800 lines across 19 files (plus tests). Not huge, but large for a first submission at copilot level.
+About 3,000 lines across 20 files (plus tests). `docs/how-it-works.md` is the plain-language tour for this. Not huge, but large for a first submission at copilot level.
 Keeping it as it is is fine, but be ready to walk a reviewer through any part of it.
 
 ## Suggested order

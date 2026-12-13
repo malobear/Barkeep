@@ -1,3 +1,6 @@
+// Barkeep: Draws bars with game icons: the preview (green, red, yellow) and plain layout views.
+// Only draws; changes nothing. Uses GameData for icons and Ownership for skip reasons.
+
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;

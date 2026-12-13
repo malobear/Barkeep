@@ -1,3 +1,7 @@
+// Barkeep: THE ONE PLACE BARKEEP CHANGES YOUR BARS. Runs only when you press Apply or Undo.
+// Checks it's allowed, backs up first, skips anything you couldn't have, then writes each slot
+// with the game's own SetAndSaveSlot. Uses: HotbarReader, Backups, GameData, Ownership.
+
 using System;
 using System.Collections.Generic;
 using System.IO;

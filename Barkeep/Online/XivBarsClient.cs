@@ -1,3 +1,6 @@
+// Barkeep: THE ONE PLACE BARKEEP GOES ONLINE. Fetches one saved layout from xivbars.com when you
+// press Read it on a saved xivbars link. Sends only the layout number. Read by XivBarsCodec.
+
 using System;
 using System.IO;
 using System.Net.Http;

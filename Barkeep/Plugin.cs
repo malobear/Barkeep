@@ -1,3 +1,7 @@
+// Barkeep: The starting point. Dalamud creates this when Barkeep loads: it sets up the windows,
+// the /barkeep command and the shared pieces (library, backups, xivbars client).
+// Works with: everything. Start here, then see docs/how-it-works.md.
+
 using System;
 using System.IO;
 using Barkeep.Library;

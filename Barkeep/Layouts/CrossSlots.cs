@@ -1,3 +1,6 @@
+// Barkeep: The one table for cross hotbar slot order (xivbars and the game list directions differently).
+// Used by: XivBarsCodec, MacroText and the preview drawing. Tested in Barkeep.Tests/CrossSlotsTests.cs.
+
 namespace Barkeep.Layouts;
 
 /// <summary>

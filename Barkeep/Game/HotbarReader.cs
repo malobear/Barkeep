@@ -1,3 +1,6 @@
+// Barkeep: Reads the bars you have right now into a Layout. Read-only: changes nothing in the game.
+// Used for: the preview, backups, Show, share codes and macros.
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

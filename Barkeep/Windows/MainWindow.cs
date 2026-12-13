@@ -1,3 +1,6 @@
+// Barkeep: The main window, and its Load & apply tab: paste box, preview, apply, undo, macros.
+// The Library tab is in MainWindow.Library.cs. Applying hands off to Game/HotbarWriter.cs.
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

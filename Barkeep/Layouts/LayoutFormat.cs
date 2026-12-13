@@ -1,3 +1,7 @@
+// Barkeep: Barkeep's own format: turns a Layout into a library file or a share code, and back.
+// Checks sizes and contents on the way in, so a broken or huge code can't cause trouble.
+// Plain C#, tested in Barkeep.Tests/LayoutFormatTests.cs.
+
 using System;
 using System.Collections.Generic;
 using System.IO;

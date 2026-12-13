@@ -1,3 +1,6 @@
+// Barkeep: Sends a file to the Windows Recycle Bin instead of deleting it for good.
+// Uses one standard Windows function (SHFileOperation). Used by LayoutLibrary.Delete.
+
 using System;
 using System.IO;
 using System.Runtime.InteropServices;

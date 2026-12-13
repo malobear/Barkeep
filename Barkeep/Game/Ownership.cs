@@ -1,3 +1,6 @@
+// Barkeep: Checks you could have a slot on your bars yourself: your job's actions, your mounts,
+// minions and emotes. Read-only. Used by HotbarWriter (to skip) and BarView (to mark yellow).
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +16,8 @@ namespace Barkeep.Game;
 /// Checks that a slot is something you could have on your bars yourself: an action of your current
 /// job, a mount or minion you own, an emote you've unlocked.
 /// Your own job's actions are allowed before you've learned them (the game keeps those on your
-/// bars too, greyed out, when you sync down), so a layout can be set up once and filled in as you level. Items you've run out of go on too, at 0, as in the game.
+/// bars too, greyed out, when you sync down), so a layout can be set up once and filled in as
+/// you level. Items you've run out of go on too, at 0, as in the game.
 /// </summary>
 public static class Ownership
 {

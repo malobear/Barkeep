@@ -3,7 +3,7 @@
 A Dalamud plugin for Final Fantasy XIV that saves, loads and shares hotbar layouts.
 
 > **Status: early work in progress.** Everything below is built but not yet tested in game, so expect rough edges.
-> See [docs/plan.md](docs/plan.md).
+> See [docs/plan.md](docs/plan.md), and [docs/how-it-works.md](docs/how-it-works.md) for a tour of the code.
 
 ## What it does
 

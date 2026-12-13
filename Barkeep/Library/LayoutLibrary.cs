@@ -1,3 +1,7 @@
+// Barkeep: The layout files in your library folder: listing, saving, renaming, copying, deleting.
+// Never overwrites without asking; deletes go to the Recycle Bin (RecycleBin.cs).
+// Plain C#, tested in Barkeep.Tests/LayoutLibraryTests.cs. Shown in Windows/MainWindow.Library.cs.
+
 using System;
 using System.Collections.Generic;
 using System.IO;

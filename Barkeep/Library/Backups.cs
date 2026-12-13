@@ -1,3 +1,6 @@
+// Barkeep: Saves a backup of your bars before every apply, and removes the oldest past your setting.
+// Called by: Game/HotbarWriter.cs. Backups are ordinary layout files in the Backups folder.
+
 using System;
 using System.IO;
 using System.Linq;

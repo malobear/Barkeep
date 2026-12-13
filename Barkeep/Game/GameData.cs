@@ -1,3 +1,6 @@
+// Barkeep: Looks things up in the game's data tables: names, icons, job abbreviations, and whether
+// a slot points at something real. Read-only. Used by the preview, the writer and macros.
+
 using Barkeep.Layouts;
 using Dalamud.Game;
 using Lumina.Excel;

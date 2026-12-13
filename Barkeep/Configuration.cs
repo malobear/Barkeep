@@ -1,3 +1,6 @@
+// Barkeep: Barkeep's settings, saved by Dalamud: where the library folder is and how many backups to keep.
+// Changed in: Windows/SettingsWindow.cs.
+
 using System;
 using Dalamud.Configuration;
 

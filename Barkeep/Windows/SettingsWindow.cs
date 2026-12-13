@@ -1,3 +1,6 @@
+// Barkeep: The settings window: library folder (with moving your files over) and backups to keep.
+// Saves to Configuration.cs.
+
 using System;
 using System.IO;
 using System.Linq;

@@ -1,3 +1,7 @@
+// Barkeep: What a layout is: a job, normal or cross hotbars, and bars of slots.
+// A slot is two numbers, the same ones the game uses: what kind of thing, and which one.
+// Plain C#, no game code. Everything else in Barkeep passes these around.
+
 using System;
 using System.Collections.Generic;
 

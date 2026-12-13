@@ -1,3 +1,7 @@
+// Barkeep: Reads and writes xivbars.com's formats: their links and their list of slot codes.
+// Doesn't go online itself (that's Online/XivBarsClient.cs). Format notes: docs/xivbars-format.md.
+// Plain C#, tested in Barkeep.Tests/XivBarsCodecTests.cs.
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
