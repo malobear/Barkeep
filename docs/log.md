@@ -1,0 +1,47 @@
+# Step log
+
+## 2026-12-12: Does this already exist?
+
+- Went through the main and testing Dalamud repos (509 plugins) and a couple of big third-party repos, plus GitHub and Reddit.
+- Nothing imports from xivbars. The closest is Bartender (AGPL-3.0): hotbar profiles,
+  plus an "Export to XivBars" button that's now switched off. Hotbar Backup does its own
+  JSON import/export, but its source isn't public.
+- Decision: build a new plugin, licensed AGPL-3.0. Added: own import/export format,
+  export to xivbars, copy-as-macros.
+
+## 2026-12-12: How xivbars stores layouts
+
+- Read the site's source (GPL-3.0). A layout is a comma list of slot codes with letter
+  prefixes for non-action types. Wrote it up with a real Black Mage layout decoded in
+  `xivbars-format.md`.
+- Found the site's read call that returns a saved layout as JSON, no login needed.
+
+## 2026-12-12: Plan
+
+- Checked `RaptureHotbarModule` by reflection: `SetAndSaveSlot`, `IsHotbarShared`,
+  `Hotbars`/`SavedHotbars`, the `HotbarSlotType` list.
+- Read Dalamud's publishing docs. Key bits: no automation, no PvP, hand-made icon,
+  and the AI disclosure block in `manifest.toml`.
+- Wrote `plan.md`.
+
+## 2026-12-12: Licence
+
+- Looked at MIT vs AGPL. Picked **AGPL-3.0-or-later** because it's the least hassle:
+  it matches Dalamud and the SamplePlugin template, and we can reuse bits from
+  Bartender and Better in Blue (both AGPL) with credit.
+
+## 2026-12-12: Name and layout library
+
+- Named it **Barkeep**. It's not used by any official Dalamud plugin or on GitHub.
+- Added a layout library like Glamaholic's: save bars under a name, one `.barkeep.json`
+  file each, in a folder you choose. Subfolders become groups, and backups live in a
+  `Backups` subfolder, so backing up one folder covers everything.
+
+## 2026-12-12: Repo set up
+
+- Made `Code Projects\Barkeep` from the SamplePlugin template: kept the licence (AGPL-3.0),
+  `.editorconfig`, `.gitignore` and the build-check workflow. Rewrote the code as a bare
+  Barkeep skeleton: `/barkeep`, a main window, and settings with the library folder.
+  Dropped the sample goat picture and sample windows.
+- Wrote the README. Builds clean (0 warnings).
+- Made a private GitHub repo, `malobear/Barkeep`. Nothing pushed yet.

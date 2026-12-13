@@ -1,0 +1,54 @@
+# Barkeep
+
+A Dalamud plugin for Final Fantasy XIV that saves, loads and shares hotbar layouts.
+
+> **Status: early work in progress.** Nothing below works yet; this is what it's being built to do.
+> See [docs/plan.md](docs/plan.md).
+
+## What it does
+
+- **Layout library.** Save your bars under a name. Each layout is a plain file in a
+  folder you choose, so it's easy to back up or send to a friend. Subfolders show up as groups.
+- **Import from [xivbars](https://www.xivbars.com/).** Paste a layout link, check the
+  preview, switch to that job, and press Apply.
+- **Export to xivbars.** Turn your current bars into a xivbars link.
+- **Share codes.** Copy your bars as a text code and paste one back in. Share codes can
+  hold things xivbars can't, like items, emotes, gearsets and macros.
+- **Copy as macros.** Turn your bars into `/hotbar` macro text for friends who don't use plugins.
+- **Backups and undo.** Your bars are backed up before every Apply, and one click puts them back.
+
+Normal hotbars and cross hotbars are both supported. PvP bars are left alone.
+
+## What it won't do
+
+- Switch your job, run macros, or press anything for you. You pick when to apply a layout.
+- Talk to the game servers. The only thing that goes online is fetching a xivbars layout
+  when you ask for one, and all that sends is the layout's number.
+
+## Using it
+
+- `/barkeep` opens the main window.
+- `/barkeep settings` opens settings, where you can pick the library folder.
+
+## Building
+
+Needs the .NET 10 SDK and XIVLauncher with Dalamud installed.
+
+```
+dotnet build -c Release
+```
+
+Then add `Barkeep\bin\x64\Release\Barkeep.dll` under
+`/xlsettings` → Experimental → Dev Plugin Locations.
+
+## Credits
+
+- [xivbars](https://www.xivbars.com/) by bdejesus, for the layouts and a public link format.
+  Barkeep isn't made by or tied to xivbars.
+- [Dalamud](https://github.com/goatcorp/Dalamud) and [FFXIVClientStructs](https://github.com/aers/FFXIVClientStructs).
+
+FINAL FANTASY XIV © SQUARE ENIX CO., LTD. Barkeep isn't made by or tied to Square Enix.
+
+## Licence
+
+[AGPL-3.0-or-later](LICENSE.md). © 2026 Malobear.
