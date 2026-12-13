@@ -27,7 +27,12 @@ codes, xivbars links or `/hotbar` macros.
   game's icons, and every slot that would change is marked. Hover a slot to see what's there now.
 - **Backups and undo.** Your bars are backed up before every Apply, and one click puts them back.
 
-Normal hotbars and cross hotbars are both supported. PvP bars are left alone.
+Normal hotbars and cross hotbars are both supported, and **cross hotbars are first class**:
+they're drawn like the game's (L2 and R2 halves, D-pad and face buttons), slots are named the way
+you press them ("Hold L2, press Triangle"), with PlayStation or Xbox button names, and each set
+shows what your controller uses it for: in combat, out of combat, W cross hotbar or expanded hold. Those settings come
+in from xivbars, are kept when you save and share, and are shown next to your game's own, so you can
+match them in Character Configuration. PvP bars are left alone.
 
 ## What it won't do
 

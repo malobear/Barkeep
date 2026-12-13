@@ -64,6 +64,13 @@ New plugins go to the **testing** track first (`testing/live/`), then move to st
    greyed out in game. On Blue Mage, unlearned spells should do the same.
 7. Apply, log out, log in to another character on the same job: Undo should be gone.
 8. Start a fight: Apply and Undo should wait until it's over.
+   **Controller:** press **Show** for cross hotbars. Check that the L2 and R2 halves, the button
+   symbols and the hover names ("Hold L2, press Triangle") match your controller, in both
+   PlayStation and Xbox styles (Settings). Then check the "Your game right now" line against
+   Character Configuration > Hotbar Settings > Custom, and open **What each button brings up**:
+   each row (double tap L2, double tap R2, L2 then R2, R2 then L2) should name the set and half the
+   game shows for that press, and the weapon drawn and sheathed rows should match Set Selection.
+   (Checked once on 2026-12-12; see `docs/controller-settings.md`.)
 9. Change the library folder in settings, choosing "Move them".
 10. Unload and reload the plugin, and check that nothing complains in `/xllog`.
 

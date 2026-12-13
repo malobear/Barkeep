@@ -1,4 +1,4 @@
-// Barkeep: Barkeep's settings, saved by Dalamud: where the library folder is and how many backups to keep.
+// Barkeep: Barkeep's settings, saved by Dalamud: library folder, backups to keep, and controller options.
 // Changed in: Windows/SettingsWindow.cs.
 
 using System;
@@ -16,6 +16,12 @@ public class Configuration : IPluginConfiguration
 
     /// <summary>How many automatic backups to keep before the oldest are removed.</summary>
     public int BackupsToKeep { get; set; } = 10;
+
+    /// <summary>Button names for cross hotbars: PlayStation (Triangle, L2...) or Xbox (Y, LT...).</summary>
+    public Barkeep.Layouts.ButtonStyle ButtonStyle { get; set; } = Barkeep.Layouts.ButtonStyle.PlayStation;
+
+    /// <summary>For controller players: list cross hotbars before normal hotbars.</summary>
+    public bool CrossHotbarsFirst { get; set; }
 
     public void Save() => Plugin.PluginInterface.SavePluginConfig(this);
 }

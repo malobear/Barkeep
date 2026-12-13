@@ -15,7 +15,8 @@ namespace Barkeep.Layouts;
 public sealed record SkippedSlot(int Bar, int Slot, string Code, string Reason);
 
 /// <summary>A layout as xivbars describes it, before it's turned into Barkeep's own model.</summary>
-public sealed record XivBarsLayout(string Job, BarKind Kind, bool IsPvp, string EncodedSlots, string Title = "");
+public sealed record XivBarsLayout(string Job, BarKind Kind, bool IsPvp, string EncodedSlots, string Title = "",
+    ControllerSets? Controller = null);
 
 /// <summary>
 /// What a pasted xivbars link points at: a saved layout that still has to be fetched
@@ -87,7 +88,10 @@ public static class XivBarsCodec
         // Same defaults as the site: no "l" means cross hotbar, and only "1" means PvP.
         var kind = query.GetValueOrDefault("l") == "1" ? BarKind.Hotbar : BarKind.Cross;
         var pvp = query.GetValueOrDefault("isPvp") == "1";
-        return new XivBarsLink(job, null, new XivBarsLayout(job, kind, pvp, encoded));
+        var controller = kind == BarKind.Cross
+            ? ReadController(key => int.TryParse(query.GetValueOrDefault(key), out var n) ? n : null)
+            : null;
+        return new XivBarsLink(job, null, new XivBarsLayout(job, kind, pvp, encoded, "", controller));
     }
 
     /// <summary>The body to POST to <see cref="ReadApiUrl"/> to fetch a saved layout.</summary>
@@ -114,13 +118,35 @@ public static class XivBarsCodec
                 : BarKind.Cross;
             var pvp = root.TryGetProperty("isPvp", out var p) && p.ValueKind == JsonValueKind.True;
             var title = root.TryGetProperty("title", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString()! : "";
+            var controller = kind == BarKind.Cross
+                ? ReadController(key => root.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n) ? n : null)
+                : null;
 
-            return new XivBarsLayout(job, kind, pvp, slots.GetString()!, title);
+            return new XivBarsLayout(job, kind, pvp, slots.GetString()!, title, controller);
         }
         catch (JsonException e)
         {
             throw new LayoutFormatException("xivbars sent something Barkeep couldn't read.", e);
         }
+    }
+
+    /// <summary>
+    /// xivbars keeps the controller settings as "xhb" (main set), "wxhb" (W cross hotbar) and
+    /// "exhb" (expanded hold), 0 meaning off. Missing or out-of-range values fall back to the
+    /// site's defaults (main set 1, the others off).
+    /// </summary>
+    private static ControllerSets? ReadController(Func<string, int?> read)
+    {
+        var main = read("xhb");
+        var w = read("wxhb");
+        var ex = read("exhb");
+        if (main == null && w == null && ex == null)
+            return null;
+        static bool InRange(int? n, int min) => n >= min && n <= Layout.CrossCount;
+        return new ControllerSets(
+            InRange(main, 1) ? main!.Value : 1,
+            InRange(w, 0) ? w!.Value : 0,
+            InRange(ex, 0) ? ex!.Value : 0);
     }
 
     // --- Slots -------------------------------------------------------------------------------
@@ -144,7 +170,13 @@ public static class XivBarsCodec
                 $"That layout has {codes.Length} slots, but {(source.Kind == BarKind.Cross ? "cross hotbars" : "hotbars")} only have {barCount * slotCount}.");
 
         skipped = [];
-        var layout = new Layout { Name = source.Title.Trim(), Job = source.Job, Kind = source.Kind };
+        var layout = new Layout
+        {
+            Name = source.Title.Trim(),
+            Job = source.Job,
+            Kind = source.Kind,
+            Controller = source.Kind == BarKind.Cross ? source.Controller : null,
+        };
 
         for (var b = 0; b < barCount; b++)
         {
@@ -247,6 +279,8 @@ public static class XivBarsCodec
         var sb = new StringBuilder(BaseUrl);
         sb.Append("/job/").Append(job).Append("/new?l=").Append(layout.Kind == BarKind.Hotbar ? '1' : '0');
         sb.Append("&s=").Append(string.Join(',', codes));
+        if (layout.Kind == BarKind.Cross && layout.Controller is { } c)
+            sb.Append("&xhb=").Append(c.Main).Append("&wxhb=").Append(c.WCross).Append("&exhb=").Append(c.ExpandedHold);
         return sb.ToString();
     }
 

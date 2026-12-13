@@ -71,6 +71,7 @@ public partial class MainWindow : Window
     {
         CheckRunning();
         CheckFetching();
+        BarView.Style = plugin.Configuration.ButtonStyle;
 
         // Logging out or switching character forgets the undo: it belongs to the bars it came from.
         if (undoBackup != null && Plugin.PlayerState.ContentId != undoCharacter)
@@ -171,7 +172,7 @@ public partial class MainWindow : Window
         {
             // Checked every frame, so Apply shows up as soon as you switch job.
             ImGui.TextColored(ImGuiColors.DalamudYellow, why);
-            BarView.DrawLayout(preview);
+            BarView.DrawLayout(preview, preview.Kind == BarKind.Cross ? GameControllerSettings.Read() : null);
             return;
         }
 
@@ -179,7 +180,8 @@ public partial class MainWindow : Window
 
         var now = HotbarReader.ReadCurrent(preview.Kind, job, out _, Enumerable.Range(1, Layout.BarCount(preview.Kind)).ToList());
         ImGui.TextDisabled("Green: will change.  Red: will be emptied.  Yellow: skipped (you don't have it, or it can't be placed), stays as it is.  Hover a slot for details.");
-        BarView.DrawPreview(preview, now, applyBars, clearEmpty, previewSkipped, showNow);
+        BarView.DrawPreview(preview, now, applyBars, clearEmpty, previewSkipped, showNow,
+            preview.Kind == BarKind.Cross ? GameControllerSettings.Read() : null);
     }
 
     // --- Macros -----------------------------------------------------------------------------
@@ -218,6 +220,9 @@ public partial class MainWindow : Window
 
         foreach (var skip in macroSkipped)
             ImGui.TextColored(ImGuiColors.DalamudYellow, $"Not in the macros: bar {skip.Bar} slot {skip.Slot}. {skip.Reason}");
+        if (preview?.Controller is { } controller)
+            ImGui.TextWrapped($"Macros can't change controller settings. To match this layout, set these in Character " +
+                              $"Configuration > Hotbar Settings > Custom: {controller.Describe()}.");
         ImGui.Separator();
     }
 

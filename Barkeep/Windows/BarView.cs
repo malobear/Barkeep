@@ -10,6 +10,7 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Textures;
 using Dalamud.Interface.Utility;
+using Dalamud.Interface.Utility.Raii;
 
 namespace Barkeep.Windows;
 
@@ -28,12 +29,18 @@ public enum SlotChange
 
 /// <summary>
 /// Draws bars the way they look in game, with the game's own icons: a row of 12 for hotbars,
-/// and for cross hotbars, two diamonds of 4 on each side.
+/// and for cross hotbars, the L2 and R2 halves with a D-pad and a face button diamond each.
 /// </summary>
 public static class BarView
 {
     private const float IconSize = 36f;
     private const float Gap = 4f;
+
+    /// <summary>Which button names to show for cross hotbars. Set from the settings each frame.</summary>
+    public static ButtonStyle Style { get; set; }
+
+    private static readonly uint HintColor = Rgba(0.75f, 0.75f, 0.75f, 0.55f);
+    private static readonly uint TriggerColor = Rgba(0.85f, 0.85f, 0.85f, 1f);
 
     private static readonly uint EmptyFill = Rgba(0.15f, 0.15f, 0.15f, 0.8f);
     private static readonly uint EmptyBorder = Rgba(0.4f, 0.4f, 0.4f, 0.8f);
@@ -73,8 +80,18 @@ public static class BarView
         }
         else
         {
-            // Four diamonds: left D-pad, left buttons, right D-pad, right buttons. A wider gap in the middle.
+            // Like the game's cross hotbar: the left half (hold L2) and the right half (hold R2),
+            // each a D-pad diamond and a face button diamond, with a wider gap in the middle.
             var diamond = 3 * size;
+            var labelHeight = ImGui.GetTextLineHeight() + gap;
+            var halfWidth = 2 * diamond + gap * 2;
+            for (var side = 0; side < 2; side++)
+            {
+                var label = CrossSlots.Trigger(side == 0, Style);
+                var labelX = side * (halfWidth + gap * 8) + (halfWidth - ImGui.CalcTextSize(label).X) / 2;
+                drawList.AddText(origin + new Vector2(labelX, 0), Faded(TriggerColor, alpha), label);
+            }
+
             for (var group = 0; group < 4; group++)
             {
                 var x = group * (diamond + gap * 2) + (group >= 2 ? gap * 6 : 0);
@@ -82,10 +99,10 @@ public static class BarView
                 {
                     var s = group * 4 + i;
                     var spot = DiamondSpot(s) * size;
-                    DrawSlot(drawList, origin + new Vector2(x, 0) + spot, size, kind, slots[s], s, alpha, change, before, note);
+                    DrawSlot(drawList, origin + new Vector2(x, labelHeight) + spot, size, kind, slots[s], s, alpha, change, before, note);
                 }
             }
-            total = new Vector2(4 * (diamond + gap * 2) + gap * 6, diamond);
+            total = new Vector2(4 * (diamond + gap * 2) + gap * 6, labelHeight + diamond);
         }
 
         ImGui.Dummy(total);
@@ -109,6 +126,8 @@ public static class BarView
         {
             drawList.AddRectFilled(min, max, Faded(EmptyFill, alpha), rounding);
             drawList.AddRect(min, max, Faded(EmptyBorder, alpha), rounding);
+            if (slot.IsEmpty && kind == BarKind.Cross)
+                DrawButtonHint(drawList, min, size, index, alpha);
             if (!slot.IsEmpty)
             {
                 // Macros, gear sets and anything without an icon get a short label instead.
@@ -136,7 +155,9 @@ public static class BarView
 
         if (ImGui.IsMouseHoveringRect(min, max) && ImGui.IsWindowHovered())
         {
-            var tip = (kind == BarKind.Cross ? $"{CrossSlots.GameSlotName(index)}: " : $"Slot {index + 1}: ") + GameData.SlotName(slot);
+            var tip = kind == BarKind.Cross
+                ? $"{CrossSlots.ControllerName(index, Style)}  ({CrossSlots.GameSlotName(index)})\n{GameData.SlotName(slot)}"
+                : $"Slot {index + 1}: {GameData.SlotName(slot)}";
             var was = before?.Invoke(index);
             if (was != null && was.Value != slot)
                 tip += $"\nNow: {GameData.SlotName(was.Value)}";
@@ -154,6 +175,57 @@ public static class BarView
         }
     }
 
+    /// <summary>
+    /// The faint button symbol the game shows in an empty cross hotbar slot: an arrow for the D-pad,
+    /// and the face button's shape (PlayStation) or letter (Xbox).
+    /// </summary>
+    private static void DrawButtonHint(ImDrawListPtr drawList, Vector2 min, float size, int index, float alpha)
+    {
+        var color = Faded(HintColor, alpha);
+        var c = min + new Vector2(size / 2, size / 2);
+        var r = size * 0.2f;
+        var thickness = 1.5f * ImGuiHelpers.GlobalScale;
+        var direction = CrossSlots.Direction(index);
+
+        if (CrossSlots.IsDPad(index))
+        {
+            // A small arrow pointing the way the D-pad is pressed.
+            var (tip, side) = direction switch
+            {
+                'L' => (new Vector2(-1, 0), new Vector2(0, 1)),
+                'U' => (new Vector2(0, -1), new Vector2(1, 0)),
+                'R' => (new Vector2(1, 0), new Vector2(0, 1)),
+                _ => (new Vector2(0, 1), new Vector2(1, 0)),
+            };
+            drawList.AddTriangleFilled(c + tip * r, c - tip * r * 0.6f + side * r, c - tip * r * 0.6f - side * r, color);
+            return;
+        }
+
+        if (Style == ButtonStyle.Xbox)
+        {
+            var letter = CrossSlots.ButtonName(index, ButtonStyle.Xbox);
+            drawList.AddText(c - ImGui.CalcTextSize(letter) / 2, color, letter);
+            return;
+        }
+
+        switch (direction)
+        {
+            case 'U': // Triangle
+                drawList.AddTriangle(c + new Vector2(0, -r), c + new Vector2(r, r * 0.8f), c + new Vector2(-r, r * 0.8f), color, thickness);
+                break;
+            case 'R': // Circle
+                drawList.AddCircle(c, r, color, 0, thickness);
+                break;
+            case 'D': // Cross
+                drawList.AddLine(c + new Vector2(-r, -r), c + new Vector2(r, r), color, thickness);
+                drawList.AddLine(c + new Vector2(-r, r), c + new Vector2(r, -r), color, thickness);
+                break;
+            default: // Square
+                drawList.AddRect(c - new Vector2(r, r), c + new Vector2(r, r), color, 0, ImDrawFlags.None, thickness);
+                break;
+        }
+    }
+
     private static uint Faded(uint color, float alpha)
     {
         var a = (byte)((color >> 24) * alpha);
@@ -161,12 +233,87 @@ public static class BarView
     }
 
     /// <summary>Draws a whole layout, one bar per row, with nothing to compare against.</summary>
-    public static void DrawLayout(Layout layout)
+    public static void DrawLayout(Layout layout, GameControllerSettings? game = null)
     {
+        DrawControllerInfo(layout, game);
         foreach (var bar in layout.Bars.OrderBy(b => b.Number))
         {
-            ImGui.TextUnformatted(BarTitle(layout.Kind, bar.Number));
+            DrawBarTitle(layout, bar.Number, "");
             DrawBar($"bar{bar.Number}", layout.Kind, bar.Slots);
+        }
+    }
+
+    private static bool showPresses;
+
+    /// <summary>A small table: each controller press and which cross hotbar it brings up in your game.</summary>
+    private static void DrawPresses(GameControllerSettings game)
+    {
+        using (var table = ImRaii.Table("##presses", 2, ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.SizingFixedFit))
+        {
+            if (table)
+            {
+                foreach (var (press, shows) in game.Presses(Style))
+                {
+                    ImGui.TableNextRow();
+                    ImGui.TableNextColumn();
+                    ImGui.TextUnformatted(press);
+                    ImGui.TableNextColumn();
+                    ImGui.TextUnformatted(shows);
+                }
+            }
+        }
+    }
+
+    /// <summary>The bar's name, then what the controller uses it for (Main, W cross hotbar...) in colour.</summary>
+    private static void DrawBarTitle(Layout layout, int number, string suffix)
+    {
+        ImGui.TextUnformatted(BarTitle(layout.Kind, number));
+        var roles = layout.Controller?.RolesOf(number);
+        if (roles is { Count: > 0 })
+        {
+            ImGui.SameLine();
+            ImGui.TextColored(ImGuiColors.TankBlue, string.Join(" + ", roles));
+        }
+        if (suffix.Length > 0)
+        {
+            ImGui.SameLine();
+            ImGui.TextDisabled(suffix);
+        }
+    }
+
+    /// <summary>
+    /// For cross hotbar layouts: which sets the layout's controller settings use, and what your
+    /// game is set to, so you can match them in Character Configuration. Barkeep never changes them.
+    /// </summary>
+    public static void DrawControllerInfo(Layout layout, GameControllerSettings? game)
+    {
+        if (layout.Kind != BarKind.Cross)
+            return;
+
+        if (layout.Controller != null)
+            ImGui.TextUnformatted($"This layout's controller sets: {layout.Controller.Describe()}.");
+        if (game != null)
+        {
+            ImGui.TextDisabled($"Your game right now: {game.Describe()}.");
+            ImGui.SameLine();
+            using (ImRaii.PushId("presses"))
+            {
+                if (ImGui.SmallButton(showPresses ? "Hide buttons" : "What each button brings up"))
+                    showPresses = !showPresses;
+            }
+            if (showPresses)
+                DrawPresses(game);
+        }
+        if (layout.Controller != null || game != null)
+        {
+            ImGui.SameLine();
+            ImGui.TextDisabled("(?)");
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip("Which cross hotbar set is your main one, and which sets the W cross hotbar\n" +
+                                 "(double tap L2 or R2) and expanded hold (L2 then R2, or R2 then L2) use, and which sets\n" +
+                                 "the game switches to when you draw or sheathe your weapon.\n" +
+                                 "Set them in game: Character Configuration > Hotbar Settings > Custom.\n" +
+                                 "Barkeep only shows them; it never changes your settings.");
         }
     }
 
@@ -182,16 +329,17 @@ public static class BarView
     /// Unticked bars are drawn faded, since they won't be touched.
     /// </summary>
     public static void DrawPreview(Layout incoming, Layout? now, IReadOnlyDictionary<int, bool> selected,
-        bool clearEmpty, IReadOnlyCollection<SkippedSlot> skipped, bool showNow)
+        bool clearEmpty, IReadOnlyCollection<SkippedSlot> skipped, bool showNow, GameControllerSettings? game = null)
     {
         var slotCount = Layout.SlotCount(incoming.Kind);
+        DrawControllerInfo(incoming, game);
         foreach (var bar in incoming.Bars.OrderBy(b => b.Number))
         {
             var current = now?.Bars.FirstOrDefault(b => b.Number == bar.Number)?.Slots ?? new Slot[slotCount];
             var applying = selected.GetValueOrDefault(bar.Number);
             var skippedHere = skipped.Where(x => x.Bar == bar.Number).Select(x => x.Slot - 1).ToHashSet();
 
-            ImGui.TextUnformatted(BarTitle(incoming.Kind, bar.Number) + (applying ? "" : "  (not applying)"));
+            DrawBarTitle(incoming, bar.Number, applying ? "" : "(not applying)");
 
             if (!applying)
             {

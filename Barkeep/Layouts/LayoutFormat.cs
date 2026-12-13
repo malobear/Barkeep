@@ -139,6 +139,10 @@ public static class LayoutFormat
             Job = (dto.Job ?? "").Trim().ToUpperInvariant(),
             Kind = kind,
             Saved = dto.Saved ?? default,
+            Controller = kind == BarKind.Cross && dto.Controller is { } c
+                ? new ControllerSets(c.Main, c.WCross, c.ExpandedHold,
+                    ControllerSets.Mask(c.InCombat ?? []), ControllerSets.Mask(c.OutOfCombat ?? []))
+                : null,
         };
 
         foreach (var bar in dto.Bars ?? [])
@@ -167,6 +171,16 @@ public static class LayoutFormat
             Job = layout.Job,
             Kind = layout.Kind == BarKind.Cross ? "cross" : "hotbar",
             Saved = layout.Saved == default ? null : layout.Saved,
+            Controller = layout.Controller is { } c
+                ? new ControllerDto
+                {
+                    Main = c.Main,
+                    WCross = c.WCross,
+                    ExpandedHold = c.ExpandedHold,
+                    InCombat = c.InCombat == 0 ? null : ControllerSets.Sets(c.InCombat),
+                    OutOfCombat = c.OutOfCombat == 0 ? null : ControllerSets.Sets(c.OutOfCombat),
+                }
+                : null,
             Bars = layout.Bars
                 .OrderBy(b => b.Number)
                 .Select(b => new BarDto
@@ -197,7 +211,29 @@ public static class LayoutFormat
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public DateTime? Saved { get; set; }
 
+        [JsonPropertyName("controller")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public ControllerDto? Controller { get; set; }
+
         [JsonPropertyName("bars")] public List<BarDto>? Bars { get; set; }
+    }
+
+    /// <summary>Added after version 1 came out. Optional, so older files still load.</summary>
+    private sealed class ControllerDto
+    {
+        [JsonPropertyName("main")] public int Main { get; set; } = 1;
+        [JsonPropertyName("wCross")] public int WCross { get; set; }
+        [JsonPropertyName("expandedHold")] public int ExpandedHold { get; set; }
+
+        /// <summary>Sets the game switches between with your weapon drawn, like [1, 2, 3].</summary>
+        [JsonPropertyName("inCombat")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<int>? InCombat { get; set; }
+
+        /// <summary>Sets the game switches between with your weapon sheathed.</summary>
+        [JsonPropertyName("outOfCombat")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<int>? OutOfCombat { get; set; }
     }
 
     private sealed class BarDto

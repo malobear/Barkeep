@@ -41,4 +41,31 @@ public static class CrossSlots
     public static int FromXivBars(int xivBarsIndex) => xivBarsIndex / 4 * 4 + XivBarsToGameInGroup[xivBarsIndex % 4];
 
     public static int ToXivBars(int gameIndex) => gameIndex / 4 * 4 + GameToXivBarsInGroup[gameIndex % 4];
+
+    // --- Controller names ------------------------------------------------------------------
+
+    /// <summary>Slots 0 to 7 are the left side (hold L2), 8 to 15 the right side (hold R2).</summary>
+    public static bool IsLeftSide(int gameIndex) => gameIndex < 8;
+
+    /// <summary>The first group of 4 on each side is the D-pad, the second the face buttons.</summary>
+    public static bool IsDPad(int gameIndex) => gameIndex / 4 % 2 == 0;
+
+    /// <summary>"L2" or "R2" (PlayStation), "LT" or "RT" (Xbox).</summary>
+    public static string Trigger(bool left, ButtonStyle style) =>
+        style == ButtonStyle.Xbox ? (left ? "LT" : "RT") : (left ? "L2" : "R2");
+
+    /// <summary>The button for a slot, like "D-pad Up", "Triangle" or "Y".</summary>
+    public static string ButtonName(int gameIndex, ButtonStyle style)
+    {
+        var direction = Direction(gameIndex);
+        if (IsDPad(gameIndex))
+            return "D-pad " + direction switch { 'L' => "Left", 'U' => "Up", 'R' => "Right", _ => "Down" };
+        return style == ButtonStyle.Xbox
+            ? direction switch { 'L' => "X", 'U' => "Y", 'R' => "B", _ => "A" }
+            : direction switch { 'L' => "Square", 'U' => "Triangle", 'R' => "Circle", _ => "Cross" };
+    }
+
+    /// <summary>How you press a slot, like "Hold L2, press Triangle".</summary>
+    public static string ControllerName(int gameIndex, ButtonStyle style) =>
+        $"Hold {Trigger(IsLeftSide(gameIndex), style)}, press {ButtonName(gameIndex, style)}";
 }

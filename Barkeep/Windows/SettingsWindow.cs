@@ -69,6 +69,22 @@ public class SettingsWindow : Window
             config.Save();
         }
         ImGui.TextDisabled("A backup is saved every time you apply a layout. The oldest go once there are more than this.");
+
+        ImGui.Separator();
+        ImGui.TextUnformatted("Controller");
+        var style = (int)config.ButtonStyle;
+        ImGui.SetNextItemWidth(260);
+        if (ImGui.Combo("Button names", ref style, "PlayStation (Triangle, Circle, L2...)\0Xbox (Y, B, LT...)\0"))
+        {
+            config.ButtonStyle = (ButtonStyle)style;
+            config.Save();
+        }
+        var crossFirst = config.CrossHotbarsFirst;
+        if (ImGui.Checkbox("Show cross hotbars first", ref crossFirst))
+        {
+            config.CrossHotbarsFirst = crossFirst;
+            config.Save();
+        }
     }
 
     private void ChooseFolder(string folder)

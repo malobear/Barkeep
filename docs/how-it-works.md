@@ -10,7 +10,7 @@ short "what this file is" note.
 |---|---|---|
 | `Layouts/` | What a layout **is**, and turning it into and out of text: Barkeep's own files and share codes, xivbars links, macro text. Plain C#, no game code, so it has tests. | No |
 | `Library/` | The layout files on your disk: saving, renaming, deleting (to the Recycle Bin), backups, noticing new files. | No |
-| `Game/` | Talking to the game: reading your bars, writing your bars, looking up names and icons, checking you have things. | **Yes** |
+| `Game/` | Talking to the game: reading your bars, writing your bars, looking up names and icons, checking you have things, reading your controller settings (read-only). | **Yes** |
 | `Online/` | Fetching a saved layout from xivbars. | Internet only |
 | `Windows/` | What you see: the main window, the preview drawing, settings. | Only through `Game/` |
 
@@ -93,7 +93,14 @@ It gives up after 15 seconds and refuses replies bigger than 512 KB.
 - **ImGui**: the toolkit Dalamud windows are drawn with. A window's `Draw` runs every frame.
 - **Share code**: a layout zipped into text, so it fits in a Discord message.
 - **Cross hotbar slot order**: xivbars and the game list the four directions in a different order.
-  `Layouts/CrossSlots.cs` is the one table that converts between them.
+  `Layouts/CrossSlots.cs` is the one table that converts between them, and it also names each
+  slot the way you press it ("Hold L2, press Triangle").
+- **Controller sets**: which cross hotbar set is your main one, and which sets the W cross hotbar
+  and expanded hold use. Layouts carry xivbars' version (`ControllerSets` in `Layout.cs`);
+  `Game/ControllerSettings.cs` reads your game's own (set selection for weapon drawn and
+  sheathed, expanded hold, W cross hotbar), only to show them and send them along.
+  Barkeep never changes game settings. What the game's stored values mean:
+  `docs/controller-settings.md`.
 
 ## Questions a reviewer might ask
 

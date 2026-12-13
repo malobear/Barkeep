@@ -41,6 +41,98 @@ public enum SlotType : byte
     FieldMarker = 18,
 }
 
+/// <summary>Which names to use for the controller's face buttons.</summary>
+public enum ButtonStyle
+{
+    /// <summary>Triangle, Circle, Cross, Square, and L2 / R2.</summary>
+    PlayStation = 0,
+    /// <summary>Y, B, A, X, and LT / RT.</summary>
+    Xbox = 1,
+}
+
+/// <summary>
+/// Which cross hotbar set each controller feature uses (in game: Character Configuration,
+/// Hotbar Settings, Custom). Set numbers are 1 to 8; 0 means the feature is off.
+/// <see cref="Main"/>, <see cref="WCross"/> and <see cref="ExpandedHold"/> are what xivbars keeps.
+/// <see cref="InCombat"/> and <see cref="OutOfCombat"/> are the game's "Set Selection": the sets it
+/// switches between when your weapon is drawn or sheathed, one bit per set (bit 0 = set 1).
+/// 0 means not set. xivbars doesn't have these, so only Barkeep files and codes keep them.
+/// </summary>
+public sealed record ControllerSets(int Main = 1, int WCross = 0, int ExpandedHold = 0, int InCombat = 0, int OutOfCombat = 0)
+{
+    /// <summary>Turns a list of set numbers into the one-bit-per-set form, ignoring anything out of range.</summary>
+    public static int Mask(IEnumerable<int> sets)
+    {
+        var mask = 0;
+        foreach (var set in sets)
+        {
+            if (set >= 1 && set <= Layout.CrossCount)
+                mask |= 1 << (set - 1);
+        }
+        return mask;
+    }
+
+    /// <summary>The set numbers in a one-bit-per-set mask, lowest first.</summary>
+    public static List<int> Sets(int mask)
+    {
+        var sets = new List<int>();
+        for (var set = 1; set <= Layout.CrossCount; set++)
+        {
+            if ((mask & (1 << (set - 1))) != 0)
+                sets.Add(set);
+        }
+        return sets;
+    }
+
+    public void Validate()
+    {
+        if (InCombat < 0 || InCombat >= 1 << Layout.CrossCount || OutOfCombat < 0 || OutOfCombat >= 1 << Layout.CrossCount)
+            throw new LayoutFormatException("The in combat or out of combat sets are out of range.");
+        if (Main < 1 || Main > Layout.CrossCount)
+            throw new LayoutFormatException($"The main cross hotbar set is {Main}, but there are only sets 1 to {Layout.CrossCount}.");
+        if (WCross < 0 || WCross > Layout.CrossCount)
+            throw new LayoutFormatException($"The W cross hotbar set is {WCross}, but there are only sets 1 to {Layout.CrossCount}.");
+        if (ExpandedHold < 0 || ExpandedHold > Layout.CrossCount)
+            throw new LayoutFormatException($"The expanded hold set is {ExpandedHold}, but there are only sets 1 to {Layout.CrossCount}.");
+    }
+
+    /// <summary>What a set is used for, like "Main" or "Expanded hold". Empty if nothing.</summary>
+    public List<string> RolesOf(int set)
+    {
+        var roles = new List<string>();
+        if (set == Main)
+            roles.Add("Main");
+        if (Sets(InCombat).Contains(set))
+            roles.Add("In combat");
+        if (Sets(OutOfCombat).Contains(set))
+            roles.Add("Out of combat");
+        if (set == WCross)
+            roles.Add("W cross hotbar");
+        if (set == ExpandedHold)
+            roles.Add("Expanded hold");
+        return roles;
+    }
+
+    /// <summary>One line for the window, like "Main set 1, W cross hotbar off, expanded hold set 2".</summary>
+    public string Describe()
+    {
+        var text = $"Main set {Main}, W cross hotbar {(WCross == 0 ? "off" : $"set {WCross}")}, " +
+                   $"expanded hold {(ExpandedHold == 0 ? "off" : $"set {ExpandedHold}")}";
+        if (InCombat != 0)
+            text += $", in combat {SetList(InCombat)}";
+        if (OutOfCombat != 0)
+            text += $", out of combat {SetList(OutOfCombat)}";
+        return text;
+    }
+
+    /// <summary>"set 5" or "sets 1, 2, 3".</summary>
+    public static string SetList(int mask)
+    {
+        var sets = Sets(mask);
+        return (sets.Count == 1 ? "set " : "sets ") + string.Join(", ", sets);
+    }
+}
+
 /// <summary>One hotbar slot.</summary>
 public readonly record struct Slot(SlotType Type, uint Id)
 {
@@ -76,6 +168,12 @@ public sealed class Layout
     /// <summary>Only bars that are part of the layout. A missing bar means "leave it alone".</summary>
     public List<Bar> Bars { get; set; } = [];
 
+    /// <summary>
+    /// For cross hotbar layouts: which set your controller uses for what, if the layout says.
+    /// Barkeep shows these and keeps them when saving and sharing, but never changes your game settings.
+    /// </summary>
+    public ControllerSets? Controller { get; set; }
+
     public static int BarCount(BarKind kind) => kind == BarKind.Cross ? CrossCount : HotbarCount;
     public static int SlotCount(BarKind kind) => kind == BarKind.Cross ? CrossSlots : HotbarSlots;
 
@@ -87,6 +185,13 @@ public sealed class Layout
     {
         if (!Enum.IsDefined(Kind))
             throw new LayoutFormatException($"Unknown bar kind {(int)Kind}.");
+
+        if (Controller != null)
+        {
+            if (Kind != BarKind.Cross)
+                throw new LayoutFormatException("Only cross hotbar layouts have controller settings.");
+            Controller.Validate();
+        }
 
         var seen = new HashSet<int>();
         foreach (var bar in Bars)

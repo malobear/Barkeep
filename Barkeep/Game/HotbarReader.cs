@@ -39,7 +39,14 @@ public static unsafe class HotbarReader
             return null;
         }
 
-        var layout = new Layout { Job = job, Kind = kind, Saved = DateTime.UtcNow };
+        var layout = new Layout
+        {
+            Job = job,
+            Kind = kind,
+            Saved = DateTime.UtcNow,
+            // Cross hotbars carry your controller settings along, so they go into xivbars links and share codes too.
+            Controller = kind == BarKind.Cross ? GameControllerSettings.Read()?.ToControllerSets() : null,
+        };
         var slotCount = Layout.SlotCount(kind);
 
         for (var number = 1; number <= Layout.BarCount(kind); number++)

@@ -195,3 +195,62 @@
 - The build check now also runs on every push to main, so the badge shows a real result.
 - Drafted a repo description and topics (from what the most-starred Dalamud plugin repos use).
   These are GitHub settings, so they wait for Malobear's OK.
+
+## 2026-12-12: Cross hotbars as a first-class part of Barkeep
+
+Malobear plays on controller, and noticed xivbars layouts came in with nothing about the
+controller. Turns out xivbars saves three controller settings with every cross hotbar layout:
+the main set (`xhb`), the W cross hotbar set (`wxhb`) and the expanded hold set (`exhb`).
+
+- **Layouts keep controller sets** now (`ControllerSets` in `Layout.cs`). They come in from
+  saved xivbars layouts and links, are kept in Barkeep files and share codes (an optional new
+  field, so older files still load), and go back out in xivbars links.
+- **Cross hotbars are drawn like the game's**: an L2 half and an R2 half, each with a D-pad
+  diamond and a face button diamond. Empty slots show the faint button symbol (arrows, then
+  shapes for PlayStation or letters for Xbox), as the game does.
+- **Slots are named the way you press them**: hovering says "Hold L2, press Triangle (LAU)".
+- **Each set's title says what it's for**: Main, W cross hotbar, Expanded hold.
+- **Your game's own settings** are read (read-only, `Game/ControllerSettings.cs`) and shown
+  under the layout's, so you can match them in Character Configuration. How the game numbers the
+  W cross and expanded hold choices is a guess, shown with the raw numbers until checked in game.
+- **Settings**: PlayStation or Xbox button names, and "Show cross hotbars first".
+- Macros can't set controller options, so the macro panel says what to set by hand.
+- Barkeep still never changes game settings, only hotbar slots.
+- Builds clean; 92 tests pass (18 new for controller support). Not tried in game yet.
+- **What each button brings up**: next to "Your game right now", a button opens a small table of
+  your game's presses in your button style: hold L2 or R2, double tap L2, double tap R2,
+  L2 then R2, R2 then L2, and which set and half each brings up. Read straight from your
+  Character Configuration. Which way round "left" and "right" go, and how the set numbers
+  are stored, are still to confirm in game.
+- **Your own controller settings now travel with your bars.** Reading your cross hotbars (Show,
+  share code, Open in xivbars, Macros, saving, backups) attaches your game's main, W cross
+  hotbar and expanded hold sets. So **Open in xivbars** now opens with them set (checked in the
+  site's source that it reads `xhb`, `wxhb` and `exhb` from the link). xivbars has one set per
+  feature and the game has one per side, so the L2 side's set is used. This depends on the
+  same still-to-confirm guess about how the game stores those numbers.
+- **Bug fix:** the W cross hotbar and expanded hold on/off settings are stored as numbers, but
+  Barkeep read them as true/false. That read most likely failed, which made the whole controller
+  settings read come back empty, so nothing went out to xivbars. Now read as numbers.
+- **Weapon drawn and sheathed sets** (Malobear's point: in combat you see a different set). The
+  game has options for switching sets by itself: `SetChangeCustomIsAuto`, `SetChangeCustom`,
+  `SetChangeCustomSet1` to `8`, `SetChangeCustomIsSword`, `SetChangeCustomIsSwordSet1` to `8`.
+  In the game's default config these are on/off flags per set (defaults 1,1,0,0,0,0,0,1 and
+  1,1,0,0,0,0,0,0), so they look like "which sets to use" lists rather than one set number.
+  Nobody seems to have mapped them yet, so for now they're shown raw under
+  **What each button brings up**, to compare against the Character Configuration screen.
+- **Mapped the game's controller settings**, using Malobear's Character Configuration
+  screenshots next to Barkeep's raw readings. Everything is written up in plain words in
+  `docs/controller-settings.md`. The short version:
+  - A "Cross Hotbar N - Left/Right" choice is stored as (N - 1) x 2, plus 1 for right.
+  - Expanded hold's option names are swapped: "Right" is LT then RT, "Left" is RT then LT.
+    Barkeep had them the wrong way round; fixed.
+  - Set Selection: `IsAuto` = auto switching, `Custom` + `Set1..8` = weapon sheathed sets,
+    `IsSword` + `IsSwordSet1..8` = weapon drawn sets ("sword" = weapon drawn).
+- **In combat and out of combat sets** are now part of Barkeep's controller sets: shown as
+  roles on each set ("In combat", "Out of combat"), in the button table ("Weapon drawn: sets
+  1, 2, 3"), and kept in files and share codes as readable lists (`"inCombat": [1, 2, 3]`).
+- **The main set is now your first in-combat set**, not whichever set happened to be showing
+  when you pressed Show. That's what goes to xivbars as its main set.
+- The raw grid is gone now that the values are understood.
+- Builds clean; 96 tests pass. Checked in game: the readings match the screens. Not yet
+  re-checked after these fixes.

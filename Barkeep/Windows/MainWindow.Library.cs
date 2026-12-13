@@ -45,7 +45,7 @@ public partial class MainWindow
             if (ImGui.SmallButton("Hide"))
                 current = null;
             else
-                BarView.DrawLayout(current);
+                BarView.DrawLayout(current, current.Kind == BarKind.Cross ? Game.GameControllerSettings.Read() : null);
         }
 
         ImGui.Separator();
@@ -55,7 +55,10 @@ public partial class MainWindow
 
     private void DrawYourBarsRow(string job)
     {
-        foreach (var kind in new[] { BarKind.Hotbar, BarKind.Cross })
+        var kinds = plugin.Configuration.CrossHotbarsFirst
+            ? new[] { BarKind.Cross, BarKind.Hotbar }
+            : new[] { BarKind.Hotbar, BarKind.Cross };
+        foreach (var kind in kinds)
         {
             using var id = ImRaii.PushId((int)kind);
             ImGui.AlignTextToFramePadding();

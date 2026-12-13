@@ -112,3 +112,27 @@ from a saved profile, writing `g` for general actions and `c` for main commands,
 plain IDs for everything else. It's now marked `[Obsolete]`, with no reason given.
 Likely culprits: it never wrote the `r`, `b`, `e` prefixes, and it put items, emotes
 and macros in as bare numbers, which xivbars would read as the wrong actions.
+
+## Controller settings (cross hotbar layouts)
+
+Saved layouts and "new" links also carry three numbers for controller players
+(seen in the site's source and in a real saved layout):
+
+| Field (API and link) | Meaning | Default |
+|---|---|---|
+| `xhb` | The main cross hotbar set, 1 to 8 | 1 |
+| `wxhb` | The set the W cross hotbar (double tap L2 or R2) uses, 0 = off | 0 |
+| `exhb` | The set expanded hold (L2 then R2, or R2 then L2) uses, 0 = off | 0 |
+
+The site won't let two of them pick the same set. Barkeep reads them into `ControllerSets`,
+keeps them in its own files and share codes, and writes them back into xivbars links. Bad
+values fall back to the defaults. The game itself is more detailed: it picks a set and half for
+each side of the W cross hotbar and of expanded hold (`HotbarWXHBSetLeft` / `Right`,
+`HotbarCrossAdvancedSettingLeft` / `Right`, `HotbarCrossActiveSet`). Barkeep shows those next to
+the layout's but doesn't change them. When Barkeep reads your own cross hotbars, it turns
+your game's settings into xivbars' three numbers (your first in-combat set as main, and the L2 side's set
+for W cross and expanded hold), so they go out in xivbars links. How the game stores its own
+settings: `docs/controller-settings.md`. The site reads all three from a "new" link's query.
+
+The API reply also has `hb`, a list of 10 numbers for normal hotbars (probably each bar's shape,
+like 12x1 or 6x2). Barkeep doesn't use it yet.
