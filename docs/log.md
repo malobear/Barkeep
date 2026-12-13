@@ -266,3 +266,10 @@ the main set (`xhb`), the W cross hotbar set (`wxhb`) and the expanded hold set 
 - `repo.json` is written by `.github/scripts/make_repo_json.py` from the plugin's own manifest.
   Tested here: right tag, wrong tag (refused), short tag (v0.0.1 works).
 - Needs the repository to be public before anyone else can install it.
+
+## 2026-12-12: First release, v0.1.0.0
+
+- Version bumped to 0.1.0.0 and tagged `v0.1.0.0`: the first run of the Release workflow and
+  the first version installable from the custom repository (once the repo is public).
+- Not fully tested in game yet: the controller settings readings were checked against the game
+  screens, the rest of the test list in `docs/submission.md` is still to do.
