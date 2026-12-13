@@ -1,0 +1,30 @@
+[
+  {
+    "Author": "Malobear",
+    "Name": "Barkeep",
+    "InternalName": "Barkeep",
+    "AssemblyVersion": "0.1.0.0",
+    "Description": "Keep a library of named hotbar and cross hotbar layouts as files in a folder you choose. Load layouts from xivbars links or share codes, see them drawn with game icons and every change marked, then apply them to your current job with a backup taken first and one-click undo. Share your bars as a code, a xivbars link, or /hotbar macro text for friends without plugins. Barkeep never switches your job, runs macros or touches PvP bars.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/malobear/Barkeep",
+    "Tags": [
+      "hotbar",
+      "crosshotbar",
+      "layout",
+      "xivbars",
+      "import",
+      "export"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "Save, load and share hotbar layouts, including ones from xivbars.",
+    "AcceptsFeedback": true,
+    "DownloadLinkInstall": "https://github.com/malobear/Barkeep/releases/download/v0.1.0.0/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/malobear/Barkeep/releases/download/v0.1.0.0/latest.zip",
+    "DownloadLinkTesting": "https://github.com/malobear/Barkeep/releases/download/v0.1.0.0/latest.zip",
+    "LastUpdate": 1797138011
+  }
+]
