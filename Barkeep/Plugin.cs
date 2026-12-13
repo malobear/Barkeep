@@ -18,11 +18,14 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static IDataManager DataManager { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
     [PluginService] internal static IFramework Framework { get; private set; } = null!;
+    [PluginService] internal static ITextureProvider TextureProvider { get; private set; } = null!;
 
     private const string CommandName = "/barkeep";
 
     public Configuration Configuration { get; }
     public Backups Backups { get; }
+    public LayoutLibrary Library { get; }
+    public FolderWatcher Watcher { get; } = new();
 
     private readonly WindowSystem windowSystem = new("Barkeep");
     private readonly MainWindow mainWindow;
@@ -32,6 +35,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
         Backups = new Backups(() => LibraryPath, () => Configuration.BackupsToKeep);
+        Library = new LayoutLibrary(() => LibraryPath, RecycleBin.Send);
 
         mainWindow = new MainWindow(this);
         settingsWindow = new SettingsWindow(this);
@@ -61,6 +65,7 @@ public sealed class Plugin : IDalamudPlugin
         PluginInterface.UiBuilder.OpenConfigUi -= ToggleSettingsUi;
         CommandManager.RemoveHandler(CommandName);
         windowSystem.RemoveAllWindows();
+        Watcher.Dispose();
     }
 
     private void OnCommand(string command, string args)

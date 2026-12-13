@@ -40,9 +40,12 @@ the way Glamaholic does for glamours from Eorzea Collection.
 
 1. Paste the link. Saved layouts (`/job/BLM/80508`) are fetched with one request.
    `/new?s=...` links are read straight from the link with no request.
-2. The preview window shows each bar with icons and names, using the game's own
-   icons and the client's language. Codes it can't place (xivbars macro icons, FC actions)
-   show as "skipped".
+2. The visual preview draws each bar the way it looks in game, with the game's own icons
+   (a row of 12, or the cross hotbar diamonds), compared with what's on your bars now:
+   green = will change, red = will be emptied, yellow = can't be placed so stays as it is.
+   Hover a slot for its name and what's there now. Unticked bars are drawn faded.
+   Names come from the game's data in your game language. Codes it can't place (xivbars
+   macro icons, FC actions) are listed as skipped, and Apply leaves those slots alone.
 3. If you're not on that job, it says "Switch to Black Mage to apply" and waits.
    **It never switches job for you.** When you change job (`IClientState.ClassJobChanged`),
    the Apply button wakes up.
@@ -153,7 +156,9 @@ Same as GilFlip/CollectorScan: SamplePlugin template, `Dalamud.NET.Sdk/15.0.0`, 
 ```
 Barkeep/
   Barkeep.csproj, Barkeep.json, Plugin.cs, Configuration.cs
-  Windows/MainWindow.cs        library list, paste box, preview, Apply
+  Windows/MainWindow.cs        Load & apply tab: paste box, visual preview, Apply
+  Windows/MainWindow.Library.cs  Library tab
+  Windows/BarView.cs           draws bars with icons, marks what will change
   Windows/SettingsWindow.cs    library folder, backup count, defaults
   Windows/BackupsWindow.cs
   Library/LayoutLibrary.cs     read/write/watch the folder

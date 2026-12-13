@@ -45,7 +45,12 @@ public static unsafe class HotbarWriter
     /// True when the layout was read straight off your bars earlier (Undo). Then every slot is
     /// put back as it was, even kinds Barkeep doesn't place from codes or links.
     /// </param>
-    public static ApplyResult Apply(Layout layout, IReadOnlyCollection<int> bars, bool clearEmpty, Backups? backups, bool readFromGame = false)
+    /// <param name="leaveAlone">
+    /// Slots the layout couldn't fill when it was read (like xivbars macro placeholders). These are
+    /// never touched, even with <paramref name="clearEmpty"/> on, so they don't wipe what you have there.
+    /// </param>
+    public static ApplyResult Apply(Layout layout, IReadOnlyCollection<int> bars, bool clearEmpty, Backups? backups,
+        bool readFromGame = false, IReadOnlyCollection<SkippedSlot>? leaveAlone = null)
     {
         layout.Validate();
         var reason = WhyCantApply(layout);
@@ -85,6 +90,8 @@ public static unsafe class HotbarWriter
             {
                 var slot = bar.Slots[s];
                 if (slot.IsEmpty && !clearEmpty)
+                    continue;
+                if (leaveAlone != null && leaveAlone.Any(x => x.Bar == bar.Number && x.Slot == s + 1))
                     continue;
 
                 var why = readFromGame ? null : GameData.WhyNotPlaceable(slot);

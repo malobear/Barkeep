@@ -91,3 +91,29 @@
 - Checked Bartender for comparison: it also writes raw slot types and IDs back through the
   game's own functions.
 - Builds clean; 48 tests pass. **Not tried in game yet.**
+
+## 2026-12-12: Layout library and visual preview (build step 5)
+
+- **Library** (`Library/LayoutLibrary.cs`): one `.barkeep.json` per layout in the library
+  folder, subfolders as groups, `Backups` shown as its own group (folded by default), so older
+  backups can be loaded too. Save, Load, Rename, Copy (duplicate), share Code, xivbars, Delete.
+  - Never overwrites without asking ("Replace it" / "Pick another name"). Rename writes the
+    new file before removing the old one.
+  - Delete asks first, then sends the file to the Windows Recycle Bin.
+  - Files that won't read are listed greyed out with the reason, and never touched.
+  - Names are made safe for Windows (no `\ / : * ? " < > |`, no `CON`/`NUL`...), so a name
+    can't point outside the library folder.
+  - The folder is watched, so files dropped in from outside show up on their own.
+- **Settings:** pick the library folder. If you have layouts, it asks whether to move them
+  over or just switch. Moving never overwrites a file already in the new folder.
+- **Visual preview**, added after a mid-step suggestion: `Windows/BarView.cs` draws bars the
+  way they look in game, with the game's icons. The cross hotbar uses two diamonds per side.
+  Compared with your bars now: green = will change, red = will be emptied, yellow = can't be
+  placed so stays as is. Hover a slot for what's there now. Unticked bars are faded.
+  "Show what's there now" adds a "Now" row above each bar.
+  - Fixed while doing this: xivbars slots Barkeep can't fill (macro placeholders) now get
+    left alone by Apply, even with "also empty slots" ticked, matching what the preview shows.
+- Main window is now two tabs: **Library**, and **Load & apply** (paste, preview, Apply, Undo).
+- The diamond positions follow xivbars' order (down, left, up, right) and still need checking
+  in game (step 6). It's one small table in `BarView.cs` if it's wrong.
+- Builds clean; 65 tests pass (17 new for the library). **Not tried in game yet.**

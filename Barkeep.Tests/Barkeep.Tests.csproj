@@ -9,6 +9,7 @@
   <!-- Build the plain C# layout code straight from the plugin, so the tests don't need Dalamud or the game. -->
   <ItemGroup>
     <Compile Include="..\Barkeep\Layouts\*.cs" Link="Layouts\%(Filename)%(Extension)" />
+    <Compile Include="..\Barkeep\Library\LayoutLibrary.cs" Link="Library\LayoutLibrary.cs" />
   </ItemGroup>
 
   <ItemGroup>

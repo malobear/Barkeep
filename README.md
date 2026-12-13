@@ -15,6 +15,8 @@ A Dalamud plugin for Final Fantasy XIV that saves, loads and shares hotbar layou
 - **Share codes.** Copy your bars as a text code and paste one back in. Share codes can
   hold things xivbars can't, like items, emotes, gearsets and macros.
 - **Copy as macros.** Turn your bars into `/hotbar` macro text for friends who don't use plugins.
+- **See it before you apply it.** Layouts are drawn the way they look in game, with the
+  game's icons, and every slot that would change is marked. Hover a slot to see what's there now.
 - **Backups and undo.** Your bars are backed up before every Apply, and one click puts them back.
 
 Normal hotbars and cross hotbars are both supported. PvP bars are left alone.

@@ -73,10 +73,35 @@ public static class GameData
         SlotType.PetAction => Name<PetAction>(slot.Id, a => a.Name.ToString()),
         SlotType.Emote => Name<Emote>(slot.Id, e => e.Name.ToString()),
         SlotType.Item => ItemName(slot.Id),
+        SlotType.Mount => Name<Mount>(slot.Id, m => m.Singular.ToString()),
+        SlotType.Companion => Name<Companion>(slot.Id, c => c.Singular.ToString()),
+        SlotType.CraftAction => Name<CraftAction>(slot.Id, c => c.Name.ToString()),
         SlotType.GearSet => $"Gear set {slot.Id + 1}",
         SlotType.Macro => $"Macro {slot.Id}",
         _ => $"{slot.Type} {slot.Id}",
     };
+
+    /// <summary>
+    /// The game icon for a slot, or 0 if there isn't one to look up (empty slots, macros and
+    /// gear sets, whose icons depend on your own setup).
+    /// </summary>
+    public static uint IconFor(Slot slot) => slot.Type switch
+    {
+        SlotType.Action => Icon<Action>(slot.Id, a => a.Icon),
+        SlotType.GeneralAction => Icon<GeneralAction>(slot.Id, a => (uint)a.Icon),
+        SlotType.MainCommand => Icon<MainCommand>(slot.Id, a => (uint)a.Icon),
+        SlotType.BuddyAction => Icon<BuddyAction>(slot.Id, a => (uint)a.Icon),
+        SlotType.PetAction => Icon<PetAction>(slot.Id, a => (uint)a.Icon),
+        SlotType.Emote => Icon<Emote>(slot.Id, e => e.Icon),
+        SlotType.Item => Icon<Item>(slot.Id % CollectableOffset, i => i.Icon),
+        SlotType.Mount => Icon<Mount>(slot.Id, m => m.Icon),
+        SlotType.Companion => Icon<Companion>(slot.Id, c => c.Icon),
+        SlotType.CraftAction => Icon<CraftAction>(slot.Id, c => c.Icon),
+        _ => 0,
+    };
+
+    private static uint Icon<T>(uint id, System.Func<T, uint> icon) where T : struct, IExcelRow<T> =>
+        Plugin.DataManager.GetExcelSheet<T>().TryGetRow(id, out var row) ? icon(row) : 0;
 
     private static string ItemName(uint id)
     {
