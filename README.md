@@ -1,6 +1,13 @@
-# Barkeep
+# Barkeep: hotbar layouts for FFXIV
 
-A Dalamud plugin for Final Fantasy XIV that saves, loads and shares hotbar layouts.
+[![Build check](https://github.com/malobear/Barkeep/actions/workflows/pr-build.yml/badge.svg)](https://github.com/malobear/Barkeep/actions/workflows/pr-build.yml)
+[![Licence: AGPL v3](https://img.shields.io/badge/licence-AGPL--3.0-blue.svg)](LICENSE.md)
+
+**Barkeep** is a [Dalamud](https://github.com/goatcorp/Dalamud) plugin for Final Fantasy XIV
+that saves, loads and shares **hotbar and cross hotbar layouts**. Import a layout from
+[xivbars](https://www.xivbars.com/), see exactly what will change, and apply it to your bars
+with a backup taken first. Keep a library of named layouts as plain files, and share them as
+codes, xivbars links or `/hotbar` macros.
 
 > **Status: early work in progress.** Everything below is built but not yet tested in game, so expect rough edges.
 > See [docs/plan.md](docs/plan.md), and [docs/how-it-works.md](docs/how-it-works.md) for a tour of the code.
@@ -28,10 +35,31 @@ Normal hotbars and cross hotbars are both supported. PvP bars are left alone.
 - Talk to the game servers. The only thing that goes online is fetching a xivbars layout
   when you ask for one, and all that sends is the layout's number.
 
+## Installing
+
+Barkeep isn't on the official plugin list yet. Once it is, it'll start on the **testing** track:
+
+1. In game, type `/xlsettings`, go to **Experimental**, and turn on **Get plugin testing builds**.
+2. Type `/xlplugins`, search for **Barkeep**, and install it.
+
 ## Using it
 
 - `/barkeep` opens the main window.
 - `/barkeep settings` opens settings, where you can pick the library folder.
+
+### Import an xivbars layout
+
+1. Open the layout on [xivbars.com](https://www.xivbars.com/) and copy the page's link
+   (a saved layout like `xivbars.com/job/BLM/80508`, or a shared `.../new?...` link both work).
+2. In game, `/barkeep`, go to **Load & apply**, paste the link and press **Read it**.
+3. Switch to that job, check the preview (green will change, red will be emptied, yellow is
+   skipped), pick which bars to apply, and press **Apply**. **Undo** puts your bars back.
+
+### Share your bars with a friend
+
+On the **Library** tab, next to your bars: **Copy share code** gives a text code to paste into
+Discord, **Open in xivbars** makes a xivbars link, and **Macros** writes `/hotbar` macros
+for friends who don't use plugins.
 
 ## Building
 

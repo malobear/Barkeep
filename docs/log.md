@@ -185,3 +185,13 @@
 - Every source file now starts with a two or three line note: what it's for and what it
   works with. The two most important ones (`HotbarWriter.cs`, `XivBarsClient.cs`) say so in capitals.
 - No code changes. Builds clean; 74 tests pass.
+
+## 2026-12-12: Making the repo easier to find
+
+- README opening rewritten so it says what Barkeep is in the words people search for:
+  FFXIV, Dalamud plugin, hotbar, cross hotbar, xivbars. It also has badges for the build check
+  and the licence, an **Installing** section (testing builds), and short how-tos for
+  importing an xivbars layout and sharing your bars.
+- The build check now also runs on every push to main, so the badge shows a real result.
+- Drafted a repo description and topics (from what the most-starred Dalamud plugin repos use).
+  These are GitHub settings, so they wait for Malobear's OK.
