@@ -167,3 +167,8 @@
   - **R3, applying in combat.** Apply and Undo now wait until the fight's over.
   - **R4, PvP.** Also checks "am I in a PvP area", not just "are PvP bars showing".
 - Builds clean and the 74 tests still pass. Nothing tried in game yet.
+- **Changed my mind on one R1 check** (Malobear's call): your own job's actions now go on even
+  before you reach their level or learn them, so you can set up the layout you're levelling
+  towards. The game does the same thing itself when you sync down (they sit there greyed out).
+  The preview still says "Needs level 90" or "not learned yet" on hover. Other jobs' actions,
+  PvP actions, and mounts, minions and emotes you don't own are still skipped.

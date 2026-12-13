@@ -228,6 +228,7 @@ public static class BarView
                     changes[s] = want == current[s] ? SlotChange.None
                         : want.IsEmpty ? SlotChange.Cleared
                         : SlotChange.Changes;
+                    notes[s] = want.IsEmpty ? null : Ownership.StillToLearn(want);
                 }
             }
 

@@ -50,8 +50,11 @@ check this either, but a reviewer could still flag it, and it's untidy.
 Anything that fails gets skipped with "You don't have this yet", and the preview shows it yellow.
 
 **Done** (`Game/Ownership.cs`). Actions must be for your current job (or its base class, or a role
-action it can use), at or under your level, not PvP, and learned (Blue Mage spells checked against
-the spells you've learned). Crafting actions must be for your current crafter. General actions,
+action it can use) and not PvP. Crafting actions must be for your current crafter.
+Your own job's actions **are** allowed before you reach their level or learn them, so you can set
+up the layout you're working towards. That's a normal game state: when you sync down, higher-level
+actions stay on your bars, greyed out, and pressing them does nothing until you can use them. The
+preview's hover note says "Needs level 90" or "You haven't learned this yet" for these. General actions,
 chocobo actions, emotes, mounts and minions must be unlocked. Items must be on you or in the
 armoury. Undo skips these checks, because it only puts back what was already on your bars.
 Hovering a yellow slot says what the layout had there and why it's skipped.

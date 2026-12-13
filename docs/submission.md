@@ -60,7 +60,8 @@ New plugins go to the **testing** track first (`testing/live/`), then move to st
 6. **Ownership checks:** apply a layout for your own job and check nothing you really have is
    shown yellow (role actions, base class actions like THM ones on BLM, crafter actions, mounts,
    items in the armoury). Then try a code with a mount or emote you don't have: it should be yellow.
-   On Blue Mage, check learned spells go on and unlearned ones are skipped.
+   Actions above your level or not learned yet should go on (green), with a hover note, and show
+   greyed out in game. On Blue Mage, unlearned spells should do the same.
 7. Apply, log out, log in to another character on the same job: Undo should be gone.
 8. Start a fight: Apply and Undo should wait until it's over.
 9. Change the library folder in settings, choosing "Move them".
