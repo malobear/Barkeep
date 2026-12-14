@@ -23,6 +23,8 @@ public partial class MainWindow
     private Layout? saveTarget;
     private string saveName = string.Empty;
     private string saveGroup = string.Empty;
+    private string saveNote = string.Empty;
+    private string saveAuthor = string.Empty;
     private bool saveAskOverwrite;
 
     // The row being renamed or deleted, by file path.
@@ -97,6 +99,8 @@ public partial class MainWindow
         saveTarget = layout;
         saveName = layout.Name.Length > 0 ? layout.Name : $"{layout.Job} {KindName(layout.Kind)}";
         saveGroup = string.Empty;
+        saveNote = layout.Note;
+        saveAuthor = layout.Author;
         saveAskOverwrite = false;
         switchToTab = LibraryTab;
     }
@@ -117,6 +121,12 @@ public partial class MainWindow
             saveAskOverwrite = false;
         if (ImGui.IsItemHovered())
             ImGui.SetTooltip("A subfolder name, like Raid or Crafting. Leave empty for the top level.");
+        ImGui.SetNextItemWidth(260);
+        ImGui.InputText("Made by (optional)##save", ref saveAuthor, LayoutFormat.MaxAuthorLength);
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("Shown to anyone you share this with. Set a default in Settings.");
+        ImGui.InputTextMultiline("Note (optional)##save", ref saveNote, LayoutFormat.MaxNoteLength,
+            new System.Numerics.Vector2(-120, 3 * ImGui.GetTextLineHeightWithSpacing()));
 
         if (saveAskOverwrite)
         {
@@ -151,6 +161,8 @@ public partial class MainWindow
             return;
         var copy = LayoutFormat.FromFileJson(LayoutFormat.ToFileJson(saveTarget));
         copy.Name = saveName.Trim();
+        copy.Note = saveNote.Trim();
+        copy.Author = saveAuthor.Trim();
         copy.Saved = DateTime.UtcNow;
         LibraryAction(() =>
         {
@@ -165,7 +177,7 @@ public partial class MainWindow
     private void DrawLibraryToolbar()
     {
         ImGui.SetNextItemWidth(200);
-        ImGui.InputTextWithHint("##search", "Search names and notes", ref search, 100);
+        ImGui.InputTextWithHint("##search", "Search names, notes and authors", ref search, 100);
         ImGui.SameLine();
         ImGui.SetNextItemWidth(100);
         using (var combo = ImRaii.Combo("##job", jobFilter.Length == 0 ? "All jobs" : jobFilter))
@@ -237,7 +249,8 @@ public partial class MainWindow
         if (search.Length == 0)
             return true;
         return entry.DisplayName.Contains(search, StringComparison.OrdinalIgnoreCase)
-               || (entry.Layout?.Note.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false);
+               || (entry.Layout?.Note.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
+               || (entry.Layout?.Author.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false);
     }
 
     private void DrawEntry(LibraryEntry entry)
@@ -261,8 +274,16 @@ public partial class MainWindow
         else
         {
             ImGui.TextUnformatted(entry.DisplayName);
-            if (entry.Layout.Note.Length > 0 && ImGui.IsItemHovered())
-                ImGui.SetTooltip(entry.Layout.Note);
+            var hover = ImGui.IsItemHovered();
+            if (entry.Layout.Author.Length > 0)
+            {
+                ImGui.SameLine();
+                ImGui.TextDisabled($"by {entry.Layout.Author}");
+                hover |= ImGui.IsItemHovered();
+            }
+            var tip = string.Join("\n\n", new[] { entry.Layout.Note, entry.Layout.Source }.Where(t => t.Length > 0));
+            if (hover && tip.Length > 0)
+                ImGui.SetTooltip(tip);
         }
 
         ImGui.TableNextColumn();

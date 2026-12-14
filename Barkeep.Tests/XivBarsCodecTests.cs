@@ -194,7 +194,8 @@ public class XivBarsCodecTests
              "encodedSlots":"3573,155","published":true}
             """;
         var layout = XivBarsCodec.ParseReadResponse(json);
-        Assert.Equal(new XivBarsLayout("BLM", BarKind.Cross, false, "3573,155", "Icy Veins Black Mage 7.55"), layout);
+        Assert.Equal(new XivBarsLayout("BLM", BarKind.Cross, false, "3573,155", "Icy Veins Black Mage 7.55",
+            Source: "https://www.xivbars.com/job/BLM/80508"), layout);
     }
 
     [Theory]

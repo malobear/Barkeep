@@ -36,10 +36,15 @@ The numbers are plain game sheet row IDs, so they line up with what the game use
      `POST https://www.xivbars.com/api/layout` with body `{"method":"read","layoutId":80508}`
    - This works without logging in for published layouts and returns JSON with
      `jobId`, `layout`, `isPvp`, `encodedSlots`, `title` and more.
+   - Barkeep also keeps `description` (as the layout's note), `user.name` (as its author) and
+     the layout's own link (as its source, with an **Open on xivbars** button).
 2. **Unsaved / share link:** `https://www.xivbars.com/job/BLM/new?l=1&s=141,152,0,...`
    - `l` is the layout type (0 = cross hotbar, 1 = normal hotbar)
    - `s` is the slot list (the site also accepts the older names `s1` and `encodedSlots`)
    - Other optional params are just for how the page looks: `hb` (bar shapes), `xhb`, `wxhb`, `exhb`, `isPvp`
+   - There's **no title, description or author** in these links (checked in the site's
+     `lib/utils/url.ts`), so layouts read from them come in unnamed, and Barkeep can't send a
+     name when it opens one on xivbars. You name it when you save it on the site.
    - The plugin can read these without going online at all. It's also the format
      for **exporting** to xivbars: build this link and open it in the browser.
 

@@ -71,6 +71,17 @@ public class SettingsWindow : Window
         ImGui.TextDisabled("A backup is saved every time you apply a layout. The oldest go once there are more than this.");
 
         ImGui.Separator();
+        var author = config.AuthorName;
+        ImGui.SetNextItemWidth(260);
+        if (ImGui.InputText("Name to put on layouts you share", ref author, LayoutFormat.MaxAuthorLength))
+        {
+            config.AuthorName = author;
+            config.Save();
+        }
+        ImGui.TextDisabled("Optional. Added to layouts made from your own bars, so friends know who shared them.\n" +
+                           "Barkeep never uses your character name unless you type it here.");
+
+        ImGui.Separator();
         ImGui.TextUnformatted("Controller");
         var style = (int)config.ButtonStyle;
         ImGui.SetNextItemWidth(260);

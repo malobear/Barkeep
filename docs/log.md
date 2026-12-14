@@ -277,3 +277,19 @@ the main set (`xhb`), the W cross hotbar set (`wxhb`) and the expanded hold set 
   puts the files in `bin/Release` instead of `bin/x64/Release`. Now it builds the whole
   solution, like the Build check does (checked here that the files land where the workflow
   looks). The `v0.1.0.0` tag gets moved to the fixed commit and pushed again.
+
+## 2026-12-13: Who made a layout, and what it's for
+
+- Layouts now have an **author** ("made by") and a **source** link, as well as the name and
+  note they already had. Both are optional, so older files and codes still load.
+- New setting: **Name to put on layouts you share**. Empty by default, and Barkeep never fills
+  it from your character, so nothing personal gets shared unless you type it.
+- Saving a layout now has **Made by** and **Note** boxes.
+- Saved xivbars layouts now bring their **description** (as the note), the **xivbars user who
+  made it** (as the author) and **their link** (with an Open on xivbars button in the preview).
+  Shared `.../new?...` links can't: the site doesn't put a name in them.
+- The Library shows "by ..." next to names, the hover shows the note and the source, and search
+  looks at authors too.
+- Sources are only kept if they're web links, and the button only shows for xivbars.com links,
+  so a share code can't sneak in some other kind of link.
+- 13 new tests (109 in all), all passing.

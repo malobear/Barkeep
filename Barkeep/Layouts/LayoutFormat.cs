@@ -28,6 +28,8 @@ public static class LayoutFormat
 
     public const int MaxNameLength = 100;
     public const int MaxNoteLength = 2000;
+    public const int MaxAuthorLength = 60;
+    public const int MaxSourceLength = 300;
 
     private const int MaxCodeLength = 50_000;
     private const int MaxJsonBytes = 256 * 1024;
@@ -136,6 +138,8 @@ public static class LayoutFormat
         {
             Name = Clip(dto.Name, MaxNameLength),
             Note = Clip(dto.Note, MaxNoteLength),
+            Author = Clip(dto.Author, MaxAuthorLength),
+            Source = CleanSource(dto.Source),
             Job = (dto.Job ?? "").Trim().ToUpperInvariant(),
             Kind = kind,
             Saved = dto.Saved ?? default,
@@ -168,6 +172,8 @@ public static class LayoutFormat
             Version = CurrentVersion,
             Name = Clip(layout.Name, MaxNameLength),
             Note = Clip(layout.Note, MaxNoteLength),
+            Author = NullIfEmpty(Clip(layout.Author, MaxAuthorLength)),
+            Source = NullIfEmpty(CleanSource(layout.Source)),
             Job = layout.Job,
             Kind = layout.Kind == BarKind.Cross ? "cross" : "hotbar",
             Saved = layout.Saved == default ? null : layout.Saved,
@@ -192,6 +198,19 @@ public static class LayoutFormat
         };
     }
 
+    private static string? NullIfEmpty(string text) => text.Length == 0 ? null : text;
+
+    /// <summary>A source is only kept if it's a plain web link; anything else is dropped.</summary>
+    private static string CleanSource(string? source)
+    {
+        source = (source ?? "").Trim();
+        return source.Length <= MaxSourceLength
+               && Uri.TryCreate(source, UriKind.Absolute, out var uri)
+               && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+            ? source
+            : "";
+    }
+
     private static string Clip(string? text, int max)
     {
         text = (text ?? "").Trim();
@@ -204,6 +223,14 @@ public static class LayoutFormat
         [JsonPropertyName("v")] public int Version { get; set; }
         [JsonPropertyName("name")] public string? Name { get; set; }
         [JsonPropertyName("note")] public string? Note { get; set; }
+
+        [JsonPropertyName("author")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? Author { get; set; }
+
+        [JsonPropertyName("source")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? Source { get; set; }
         [JsonPropertyName("job")] public string? Job { get; set; }
         [JsonPropertyName("kind")] public string? Kind { get; set; }
 

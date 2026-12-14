@@ -16,7 +16,7 @@ public sealed record SkippedSlot(int Bar, int Slot, string Code, string Reason);
 
 /// <summary>A layout as xivbars describes it, before it's turned into Barkeep's own model.</summary>
 public sealed record XivBarsLayout(string Job, BarKind Kind, bool IsPvp, string EncodedSlots, string Title = "",
-    ControllerSets? Controller = null);
+    ControllerSets? Controller = null, string Description = "", string Author = "", string Source = "");
 
 /// <summary>
 /// What a pasted xivbars link points at: a saved layout that still has to be fetched
@@ -117,18 +117,32 @@ public static class XivBarsCodec
                 ? BarKind.Hotbar
                 : BarKind.Cross;
             var pvp = root.TryGetProperty("isPvp", out var p) && p.ValueKind == JsonValueKind.True;
-            var title = root.TryGetProperty("title", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString()! : "";
+            var title = Text(root, "title");
+            var description = Text(root, "description");
+            var author = root.TryGetProperty("user", out var user) && user.ValueKind == JsonValueKind.Object ? Text(user, "name") : "";
+            var source = root.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.Number && id.TryGetInt32(out var n) && n > 0
+                ? $"{BaseUrl}/job/{job}/{n}"
+                : "";
             var controller = kind == BarKind.Cross
                 ? ReadController(key => root.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n) ? n : null)
                 : null;
 
-            return new XivBarsLayout(job, kind, pvp, slots.GetString()!, title, controller);
+            return new XivBarsLayout(job, kind, pvp, slots.GetString()!, title, controller, description, author, source);
         }
         catch (JsonException e)
         {
             throw new LayoutFormatException("xivbars sent something Barkeep couldn't read.", e);
         }
     }
+
+    private static string Text(JsonElement parent, string name) =>
+        parent.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()!.Trim() : "";
+
+    /// <summary>True for links to xivbars.com, the only links Barkeep offers to open from a layout's source.</summary>
+    public static bool IsXivBarsLink(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri)
+        && uri.Scheme == Uri.UriSchemeHttps
+        && uri.Host.ToLowerInvariant() is "xivbars.com" or "www.xivbars.com";
 
     /// <summary>
     /// xivbars keeps the controller settings as "xhb" (main set), "wxhb" (W cross hotbar) and
@@ -172,7 +186,10 @@ public static class XivBarsCodec
         skipped = [];
         var layout = new Layout
         {
-            Name = source.Title.Trim(),
+            Name = Clip(source.Title, LayoutFormat.MaxNameLength),
+            Note = Clip(source.Description, LayoutFormat.MaxNoteLength),
+            Author = Clip(source.Author, LayoutFormat.MaxAuthorLength),
+            Source = source.Source,
             Job = source.Job,
             Kind = source.Kind,
             Controller = source.Kind == BarKind.Cross ? source.Controller : null,
@@ -306,6 +323,12 @@ public static class XivBarsCodec
         SlotType.CraftAction => "crafting action",
         _ => $"type {(byte)type}",
     };
+
+    private static string Clip(string text, int max)
+    {
+        text = text.Trim();
+        return text.Length <= max ? text : text[..max];
+    }
 
     private static Dictionary<string, string> ParseQuery(string query)
     {

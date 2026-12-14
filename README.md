@@ -67,6 +67,7 @@ custom repository and install it from there instead.
 
 1. Open the layout on [xivbars.com](https://www.xivbars.com/) and copy the page's link
    (a saved layout like `xivbars.com/job/BLM/80508`, or a shared `.../new?...` link both work).
+   Saved layouts bring their name, description and who made them; shared links are just the bars.
 2. In game, `/barkeep`, go to **Load & apply**, paste the link and press **Read it**.
 3. Switch to that job, check the preview (green will change, red will be emptied, yellow is
    skipped), pick which bars to apply, and press **Apply**. **Undo** puts your bars back.
@@ -76,6 +77,10 @@ custom repository and install it from there instead.
 On the **Library** tab, next to your bars: **Copy share code** gives a text code to paste into
 Discord, **Open in xivbars** makes a xivbars link, and **Macros** writes `/hotbar` macros
 for friends who don't use plugins.
+
+Layouts can carry a **note** and a **made by** name, which travel with share codes and library
+files. Set the name you'd like on your layouts under `/barkeep settings`. It's empty until you
+type one: Barkeep never puts your character name on anything.
 
 ## Building
 

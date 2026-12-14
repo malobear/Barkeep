@@ -157,7 +157,18 @@ public sealed class Layout
     public const int CrossSlots = 16;
 
     public string Name { get; set; } = string.Empty;
+
+    /// <summary>A description, like what the layout is for or where it came from.</summary>
     public string Note { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Who made the layout, as they chose to be named (the "Name to put on layouts you share"
+    /// setting, or the xivbars user who saved it). Empty if not known. Never filled in from your character.
+    /// </summary>
+    public string Author { get; set; } = string.Empty;
+
+    /// <summary>Where the layout came from, like a saved xivbars layout's link. Empty if it was made here.</summary>
+    public string Source { get; set; } = string.Empty;
 
     /// <summary>Job abbreviation in English, like "BLM". Turned into a game job when applying.</summary>
     public string Job { get; set; } = string.Empty;

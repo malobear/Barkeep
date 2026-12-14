@@ -151,6 +151,19 @@ public partial class MainWindow : Window
         ImGui.Separator();
         var title = preview.Name.Length > 0 ? $"\"{preview.Name}\", " : "";
         ImGui.TextUnformatted($"{title}{preview.Job} {KindName(preview.Kind)}");
+        if (preview.Author.Length > 0)
+        {
+            ImGui.SameLine();
+            ImGui.TextDisabled($"by {preview.Author}");
+        }
+        if (XivBarsCodec.IsXivBarsLink(preview.Source))
+        {
+            ImGui.SameLine();
+            if (ImGui.SmallButton("Open on xivbars"))
+                Util.OpenLink(preview.Source);
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip(preview.Source);
+        }
         if (preview.Note.Length > 0)
             ImGui.TextWrapped(preview.Note);
 
@@ -395,6 +408,7 @@ public partial class MainWindow : Window
             SetStatus(whyNot ?? "Couldn't read your bars.", true);
             return;
         }
+        layout.Author = plugin.Configuration.AuthorName.Trim();
         then(layout);
     }
 
