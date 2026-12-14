@@ -293,3 +293,8 @@ the main set (`xhb`), the W cross hotbar set (`wxhb`) and the expanded hold set 
 - Sources are only kept if they're web links, and the button only shows for xivbars.com links,
   so a share code can't sneak in some other kind of link.
 - 13 new tests (109 in all), all passing.
+
+## 2026-12-13: Release v0.1.1.0
+
+- Adds made-by names, notes when saving, source links, and descriptions and authors from saved
+  xivbars layouts. Not yet checked in game.
