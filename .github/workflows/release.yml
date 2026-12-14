@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+# Only one workflow changes repo.json at a time (this one or the daily download count).
+concurrency:
+  group: repo-json
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: windows-2022
@@ -41,6 +46,14 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
       run: gh release create "${{ github.ref_name }}" Barkeep/bin/x64/Release/Barkeep/latest.zip --title "Barkeep ${{ github.ref_name }}" --notes "Install or update in game from the custom repository. See the README."
+
+    - name: Add the download count
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        $counts = gh api "repos/${{ github.repository }}/releases" --paginate --jq '.[].assets[] | select(.name=="latest.zip") | .download_count'
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+        $counts | python .github/scripts/set_download_count.py "$env:RUNNER_TEMP/repo.json"
 
     - name: Put the new repo.json on main
       run: |

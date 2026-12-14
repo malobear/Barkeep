@@ -26,6 +26,21 @@ The Release workflow then:
 
 A few minutes later, anyone with the custom repository sees the update in `/xlplugins`.
 
+## Download count
+
+`repo.json` has a `DownloadCount`, which `/xlplugins` shows next to Barkeep for people using
+the custom repository. It's the total number of times any release's `latest.zip` was downloaded
+from GitHub, so updates and reinstalls count too: it's downloads, not people. Barkeep itself
+sends nothing; the count comes only from GitHub's own numbers.
+
+- The Release workflow fills it in each time it runs.
+- The **Download count** workflow (`.github/workflows/download-count.yml`) updates it once a day,
+  and only commits when the number changed. You can also run it by hand from the Actions tab.
+- GitHub pauses scheduled workflows in a repository with no activity for 60 days. If the count
+  stops moving, turn it back on from the Actions tab.
+- Once Barkeep is on the official list, the Dalamud team counts installs there, and this
+  number only covers the custom repository.
+
 ## Good to know
 
 - **The repository has to be public.** Dalamud downloads `repo.json` and the zip without logging

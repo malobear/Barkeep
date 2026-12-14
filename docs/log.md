@@ -298,3 +298,13 @@ the main set (`xhb`), the W cross hotbar set (`wxhb`) and the expanded hold set 
 
 - Adds made-by names, notes when saving, source links, and descriptions and authors from saved
   xivbars layouts. Not yet checked in game.
+
+## 2026-12-13: Download count
+
+- `repo.json` now gets a `DownloadCount`, so the custom repository shows how many times Barkeep
+  was downloaded. It's GitHub's own count of `latest.zip` downloads across all releases, added
+  up by `.github/scripts/set_download_count.py`. Nothing in the plugin reports anything.
+- The Release workflow fills it in, and a new daily **Download count** workflow keeps it up to
+  date, only committing when the number changes.
+- Both workflows take turns on `repo.json`, so they can't both change it at once.
+- Tested the script against the real numbers: 5 downloads so far, all from testing.

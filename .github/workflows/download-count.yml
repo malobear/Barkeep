@@ -1,0 +1,46 @@
+name: Download count
+
+# Once a day, adds up how many times each release's latest.zip was downloaded from GitHub and puts
+# the total in repo.json, so /xlplugins shows it for the custom repository. Only commits when the
+# number changed. Counts downloads, not people: updates and reinstalls count too.
+# You can also run it by hand from the Actions tab.
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Only one workflow changes repo.json at a time (this one or Release).
+concurrency:
+  group: repo-json
+  cancel-in-progress: false
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout main
+      uses: actions/checkout@v5
+      with:
+        ref: main
+
+    - name: Update the count
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        if [ ! -f repo.json ]; then echo "No repo.json yet: nothing to count."; exit 0; fi
+        counts=$(gh api "repos/${{ github.repository }}/releases" --paginate --jq '.[].assets[] | select(.name=="latest.zip") | .download_count')
+        printf '%s\n' "$counts" | python3 .github/scripts/set_download_count.py repo.json
+
+    - name: Commit it if it changed
+      run: |
+        if git diff --quiet repo.json; then exit 0; fi
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git commit -am "repo.json: download count"
+        git push origin HEAD:main
