@@ -25,6 +25,7 @@
     "DownloadLinkInstall": "https://github.com/malobear/Barkeep/releases/download/v0.1.1.0/latest.zip",
     "DownloadLinkUpdate": "https://github.com/malobear/Barkeep/releases/download/v0.1.1.0/latest.zip",
     "DownloadLinkTesting": "https://github.com/malobear/Barkeep/releases/download/v0.1.1.0/latest.zip",
-    "LastUpdate": 1797218958
+    "LastUpdate": 1797218958,
+    "DownloadCount": 5
   }
 ]
